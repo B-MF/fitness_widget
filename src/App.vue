@@ -29,28 +29,69 @@ const hasSearched = ref(false);
 let searchTimer;
 let suggestionRequest = 0;
 
-// create reusabel API function 
+// Create reusable API function
 async function fetchAPI(endpoint) {
-  try{
-    const response = await fetch(`/api/v2/exercises/squat-barbell`);
-    
-    if (!response.ok) {
-      throw new Error('API error: ${response.status}')
-    }
-    exercise.value = await response.json()
 
+  const response = await fetch(`/api/v2/${endpoint}`);
 
-  } catch(error) {
-    /* console.error(error) */
-    throw error
+  if (!response.ok) {
+    throw new Error(`API error: ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  return data;
+}
+
+async function fetchMuscleGroups() {
+  const data = await fetchAPI('muscle-groups')
+
+  muscleGroups.value = data;
+
+  console.log('Muscle Groups:', data);
+}
+
+async function fetchEquipment() {
+  const data = await fetchAPI('equipment');
+
+  equipmentOptions.value = data;
+
+  console.log('equipment', data);
+}
+
+async function fetchCategories() {
+  const data = await fetchAPI('categories');
+
+  categories.value = data;
+
+  console.log('categories', data)
+}
+
+//load all search filters
+async function loadFilters() {
+
+  loading.value = true;
+  error.value = null;
+
+  try {
+
+    await fetchMuscleGroups();
+    await fetchEquipment();
+    await fetchCategories();
+
+  } catch (err) {
+    error.value = err.message;
+    console.error(err);
 
   } finally {
-    loading.value = false
+
+    loading.value = false;
+
   }
 }
 
 onMounted(()=>{
-  fetchAPI()
+  loadFilters()
 })
 
 </script>
