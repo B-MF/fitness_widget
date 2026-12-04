@@ -132,6 +132,8 @@ onMounted(()=>{
   <!-- equipment -->
   <select id="equipment" v-model="selectEquipment">
 
+  <label for="equipment">Equipment</label>
+
   <option value="">All equipment</option>
 
   <option 
