@@ -11,6 +11,7 @@ const error = ref(null)
 
 // Fetch excersise data from GymFit API
 const searchQuery = ref('');
+const suggestions = ref([]);
 const selectMuscle = ref('');
 const selectEquipment = ref('');
 const selectedCategory = ref('');
@@ -42,6 +43,7 @@ async function fetchAPI(endpoint) {
 
   return data;
 }
+
 
 async function fetchMuscleGroups() {
   const data = await fetchAPI('muscle-groups')
@@ -90,6 +92,55 @@ async function loadFilters() {
   }
 }
 
+// search suggestions
+function searchOptions() {
+  const query = searchQuery.value.toLowerCase().trim();
+
+  suggestions.value = [];
+
+  if(query === '') {
+    return;
+  }
+
+  //search muscle groups 
+  muscleGroups.value.forEach(function(muscle) {
+
+    if (muscle.name.toLowerCase().includes(query)) {
+
+      suggestions.value.push({
+        name: muscle.name,
+        type: 'Muscle Group'
+      });
+    }
+});
+
+// Search equipment
+  equipmentOptions.value.forEach(function(equipment) {
+
+    if (equipment.value.toLowerCase().includes(query)) {
+
+      suggestions.value.push({
+        name: equipment.value,
+        type: 'Equipment'
+      });
+
+    }
+
+  });
+
+categories.value.forEach(function(category) {
+
+  if (category.value.toLowerCase().includes(query)) {
+
+    suggestions.value.push({
+      name: category.value,
+      type: 'Category'
+    });
+  }
+  });
+console.log('Search:', query, JSON.stringify(suggestions.value));
+}
+
 onMounted(()=>{
   loadFilters()
 })
@@ -107,6 +158,19 @@ onMounted(()=>{
 
   <div v-else class="search-filters">
 
+  <!-- excercise search bar -->
+
+<div class="search-container">
+
+  <label for="exercise-search">Search exercise</label>
+
+  <input type="text" id="search" v-model="searchQuery" @input="searchOptions" placeholder="Search exercises, mucles, equipment..." autocomplete="off">
+
+  <button type="button">Search</button>
+
+
+
+</div>
   <!-- search filters-->
   <div  class="filter"> 
     <label for="muscle">Muscle Group</label>
