@@ -126,10 +126,25 @@ onMounted(()=>{
       <p>Selected Muscle: {{ selectMuscle }}</p>
   </div>
 
-  <select id="equipment" v-model="selectEquipment"></select>
+  <div>
+  <!-- equipment -->
+  <select id="equipment" v-model="selectEquipment">
 
-  <option value=""></option>
+  <option value="">All equipment</option>
 
+  <option 
+    v-for="equipment in equipmentOptions"
+    :key="equipment.value"
+    :value="equipment"
+  >
+  {{ equipment.value }}
+  </option>
+
+</select>
+
+<p>Selected Equipment: {{ selectEquipment }}</p>
+
+</div>
 </template>
 <style scoped>
 
