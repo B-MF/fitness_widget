@@ -105,8 +105,10 @@ onMounted(()=>{
 
   <p v-else-if="error">{{ error }}</p>
 
+  <div v-else class="search-filters">
+
   <!-- search filters-->
-  <div class="filter"> 
+  <div  class="filter"> 
     <label for="muscle">Muscle Group</label>
 
       <select id="muscle" v-model="selectMuscle">
@@ -126,7 +128,7 @@ onMounted(()=>{
       <p>Selected Muscle: {{ selectMuscle }}</p>
   </div>
 
-  <div>
+  <div class="filter">
   <!-- equipment -->
   <select id="equipment" v-model="selectEquipment">
 
@@ -143,6 +145,30 @@ onMounted(()=>{
 </select>
 
 <p>Selected Equipment: {{ selectEquipment }}</p>
+
+</div>
+
+<!-- category filters -->
+
+<div class="filter">
+  <label for="category">Category</label>
+
+  <select id="category" v-model="selectedCategory">
+
+    <option value="">All Catgeories</option>
+
+    <option 
+      v-for="category in categories"
+      :key="category.value"
+      :value="category.value"
+    >
+    {{ category.value }}
+    </option>
+
+  </select>
+
+  <p>Selected category: {{ selectedCategory }}</p>
+</div>
 
 </div>
 </template>
