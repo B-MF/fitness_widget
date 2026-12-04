@@ -24,7 +24,7 @@ const categories = ref([]);
 // search status
 const isLoading = ref(false);
 const errorMessage = ref('');
-const hasSearched = (false);
+const hasSearched = ref(false);
 
 let searchTimer;
 let suggestionRequest = 0;
@@ -32,16 +32,16 @@ let suggestionRequest = 0;
 // create reusabel API function 
 async function fetchAPI(endpoint) {
   try{
-    const response = await fetch(`/api/v2/${endpoint}`);
+    const response = await fetch(`/api/v2/exercises/squat-barbell`);
     
     if (!response.ok) {
       throw new Error('API error: ${response.status}')
     }
-    const data = await response.json
+    exercise.value = await response.json()
 
-    return data;
+
   } catch(error) {
-    console.error(error)
+    /* console.error(error) */
     throw error
 
   } finally {
@@ -49,31 +49,8 @@ async function fetchAPI(endpoint) {
   }
 }
 
-
-
-/* async function fetchExercises(url) {
-  try{
-    const response = await fetch(`/api/v2/exercises/squat-barbell`)
-    
-    if(!response.ok){
-      throw new Error('Error fetching data')
-    }
-
-    exercise.value = await response.json()
-    console.log(exercise.value)
-
-    
-  } catch(error) {
-    console.error(error)
-    throw error
-
-  } finally {
-    loading.value = false
-  }
-} */
-
 onMounted(()=>{
-  fetchAPI(squat-barbell)
+  fetchAPI()
 })
 
 </script>
