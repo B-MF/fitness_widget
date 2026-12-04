@@ -98,15 +98,39 @@ onMounted(()=>{
 
 <template>
   <h1>Fitness Widget</h1>
-  <p v-if="loading">Loading...</p>
-  <p v-else-if="error">{{ error }}</p>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
-  <p>{{ exercise }}</p>
-</template>
 
+  <!-- loading message -->
+  <p v-if="loading">Loading...</p>
+
+
+  <p v-else-if="error">{{ error }}</p>
+
+  <!-- search filters-->
+  <div class="filter"> 
+    <label for="muscle">Muscle Group</label>
+
+      <select id="muscle" v-model="selectMuscle">
+
+        <option value="">All Muscle Groups</option>
+
+        <option
+          v-for="muscle in muscleGroups"
+          :key="muscle.id"
+          :value="muscle.name"
+        >
+          {{ muscle.name }}
+        </option>
+
+      </select>
+
+      <p>Selected Muscle: {{ selectMuscle }}</p>
+  </div>
+
+  <select id="equipment" v-model="selectEquipment"></select>
+
+  <option value=""></option>
+
+</template>
 <style scoped>
 
 </style>
