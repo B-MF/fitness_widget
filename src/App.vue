@@ -1,38 +1,31 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 
-// API Data Fetching
-const base_url = ref("https://api.gymfit-api.com/v2")
-/* const api_key = import.meta.env.VITE_API_KEY */
-const exercise = ref(null)
+// API DATA FETCHING
 
+// Search Status
 const loading = ref(true)
 const error = ref(null)
 
-// Fetch excersise data from GymFit API
+// API Data
+// filter options
+const muscleGroups = ref([]);
+const equipmentOptions = ref([]);
+const categories = ref([]);
+//exercises
+const exercises = ref([]);
+const exerciseSuggestions = ref([]);
+
+// Data for GymFit API
 const searchQuery = ref('');
 const suggestions = ref([]);
 const selectMuscle = ref('');
 const selectEquipment = ref('');
 const selectedCategory = ref('');
-const selectedDifficulty = ref('');
 
-// API filter options
-const muscleGroups = ref([]);
-const equipmentOptions = ref([]);
-const categories = ref([]);
 
-// search status
-const isLoading = ref(false);
-const errorMessage = ref('');
-const hasSearched = ref(false);
-
-let searchTimer;
-let suggestionRequest = 0;
-
-// Create reusable API function
+// Reusable API function
 async function fetchAPI(endpoint) {
-
   const response = await fetch(`/api/v2/${endpoint}`);
 
   if (!response.ok) {
@@ -40,36 +33,38 @@ async function fetchAPI(endpoint) {
   }
 
   const data = await response.json();
-
   return data;
 }
 
-
+//Fetch Muscle groups
 async function fetchMuscleGroups() {
   const data = await fetchAPI('muscle-groups')
-
   muscleGroups.value = data;
-
   console.log('Muscle Groups:', data);
 }
 
+// Fetch Equipment
 async function fetchEquipment() {
   const data = await fetchAPI('equipment');
-
   equipmentOptions.value = data;
-
   console.log('equipment', data);
 }
 
+// Fetch Categories
 async function fetchCategories() {
   const data = await fetchAPI('categories');
-
   categories.value = data;
-
   console.log('categories', data)
 }
 
-//load all search filters
+// Fetch Exercises
+async function fetchExercises(){
+  const data = await fetchAPI('exercises/search');
+  exercises.value = data.results
+  console.log('Exercises:', exercises.value)
+}
+
+//LOAD FETCH DATA
 async function loadFilters() {
 
   loading.value = true;
@@ -80,6 +75,7 @@ async function loadFilters() {
     await fetchMuscleGroups();
     await fetchEquipment();
     await fetchCategories();
+    await fetchExercises();
 
   } catch (err) {
     error.value = err.message;
@@ -91,6 +87,20 @@ async function loadFilters() {
 
   }
 }
+
+//SEARCH EXERCISES 
+// using the search bar
+async function suggestExercises(param){
+  const query = searchQuery.value.toLowerCase().trim();
+
+  const data = await fetchAPI(`exercises/suggest?q=${query}&limit=8`);
+  exerciseSuggestions.value = data
+
+}
+
+// using filters
+
+
 
 // search suggestions
 function searchOptions() {
@@ -158,85 +168,87 @@ onMounted(()=>{
 
   <div v-else class="search-filters">
 
-  <!-- excercise search bar -->
+    <!-- SEARCH BAR -->
+    <div class="search-container">
 
-<div class="search-container">
+      <label for="exercise-search">Search exercise</label>
 
-  <label for="exercise-search">Search exercise</label>
+      <input type="text" id="exercise-search" v-model="searchQuery" @input="searchOptions" placeholder="Search exercises..." autocomplete="off">
 
-  <input type="text" id="search" v-model="searchQuery" @input="searchOptions" placeholder="Search exercises, mucles, equipment..." autocomplete="off">
+      <button type="button">Search</button>
 
-  <button type="button">Search</button>
+    </div>
 
+    <!-- FILTERS-->
+    <!-- muscles -->
+    <div class="filter"> 
+      <label for="muscle">Muscle Group</label>
 
+        <select id="muscle" v-model="selectMuscle">
 
-</div>
-  <!-- search filters-->
-  <div  class="filter"> 
-    <label for="muscle">Muscle Group</label>
+          <option value="">All Muscle Groups</option>
 
-      <select id="muscle" v-model="selectMuscle">
+          <option
+            v-for="muscle in muscleGroups"
+            :key="muscle.id"
+            :value="muscle.name"
+          >
+            {{ muscle.name }}
+          </option>
 
-        <option value="">All Muscle Groups</option>
+        </select>
 
-        <option
-          v-for="muscle in muscleGroups"
-          :key="muscle.id"
-          :value="muscle.name"
+        <p>Selected Muscle: {{ selectMuscle }}</p>
+    </div>
+
+    <!-- equipment -->
+    <div class="filter">
+      <label for="equipment">Equipment</label>
+      <select id="equipment" v-model="selectEquipment">
+        <option value="">All equipment</option>
+        <option 
+          v-for="equipment in equipmentOptions"
+          :key="equipment.value"
+          :value="equipment.value"
         >
-          {{ muscle.name }}
+         {{ equipment.value }}
+        </option>
+      </select>
+
+      <p>Selected Equipment: {{ selectEquipment }}</p>
+    </div>
+
+    <!-- categories -->
+    <div class="filter">
+      <label for="category">Category</label>
+
+      <select id="category" v-model="selectedCategory">
+
+        <option value="">All Catgeories</option>
+
+        <option 
+          v-for="category in categories"
+          :key="category.value"
+          :value="category.value"
+        >
+          {{ category.value }}
         </option>
 
       </select>
 
-      <p>Selected Muscle: {{ selectMuscle }}</p>
+      <p>Selected category: {{ selectedCategory }}</p>
+    </div>
+
   </div>
 
-  <div class="filter">
-  <!-- equipment -->
-  <select id="equipment" v-model="selectEquipment">
+  <!-- EXERCISES -->
+  <div class="exercise-card" v-for="exercise in exercises">
+    <h3>{{ exercise.name }}</h3>
+    <p>Muscle: {{ exercise.bodyPart }}</p>
+    <p>Equipment: {{ exercise.equipment }}</p>
+    <p>Category: {{ exercise.category }}</p>
+  </div>
 
-  <label for="equipment">Equipment</label>
-
-  <option value="">All equipment</option>
-
-  <option 
-    v-for="equipment in equipmentOptions"
-    :key="equipment.value"
-    :value="equipment"
-  >
-  {{ equipment.value }}
-  </option>
-
-</select>
-
-<p>Selected Equipment: {{ selectEquipment }}</p>
-
-</div>
-
-<!-- category filters -->
-
-<div class="filter">
-  <label for="category">Category</label>
-
-  <select id="category" v-model="selectedCategory">
-
-    <option value="">All Catgeories</option>
-
-    <option 
-      v-for="category in categories"
-      :key="category.value"
-      :value="category.value"
-    >
-    {{ category.value }}
-    </option>
-
-  </select>
-
-  <p>Selected category: {{ selectedCategory }}</p>
-</div>
-
-</div>
 </template>
 <style scoped>
 
