@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 
 // API DATA FETCHING
 
@@ -87,6 +87,31 @@ async function loadFilters() {
 
   }
 }
+// FILTER EXERCISES
+const filteredExercises = computed(() => {
+  return exercises.value.filter(exercise => {
+    const matchesSearch = searchQuery.value === '' || 
+      exercise.name.toLowerCase()
+        .includes(searchQuery.value.toLowerCase());
+
+    const matchesMuscle = selectMuscle.value === '' ||
+      exercise.muscle_group === selectMuscle.value;
+
+    const matchesEquipment = selectEquipment.value === '' ||
+      exercise.equipment === selectEquipment.value;
+
+    const matchesCategory = selectedCategory.value === '' ||
+      exercise.category === selectedCategory.value;
+
+    return (
+      matchesSearch &&
+      matchesMuscle &&
+      matchesEquipment &&
+      matchesCategory
+    );
+  });
+});
+
 
 //SEARCH EXERCISES 
 // using the search bar
@@ -94,7 +119,9 @@ async function suggestExercises(param){
   const query = searchQuery.value.toLowerCase().trim();
 
   const data = await fetchAPI(`exercises/suggest?q=${query}&limit=8`);
-  exerciseSuggestions.value = data
+  console.log("suggestedExercise", data)
+  exerciseSuggestions.value = data.results
+
 
 }
 
@@ -173,14 +200,21 @@ onMounted(()=>{
 
       <label for="exercise-search">Search exercise</label>
 
-      <input type="text" id="exercise-search" v-model="searchQuery" @input="searchOptions" placeholder="Search exercises..." autocomplete="off">
+      <input type="text" id="exercise-search" placeholder="Search exercises..." autocomplete="off"
+        v-model="searchQuery" @input="suggestExercises">
 
       <button type="button">Search</button>
 
     </div>
+    <!-- Suggestions List -->
+    <ul v-if="exerciseSuggestions.length">
+      <li v-for="exercise in exerciseSuggestions" :key="exercise.id">
+        {{ exercise.name }}
+      </li>
+    </ul>
 
     <!-- FILTERS-->
-    <!-- muscles -->
+    <!-- Muscles -->
     <div class="filter"> 
       <label for="muscle">Muscle Group</label>
 
@@ -197,11 +231,9 @@ onMounted(()=>{
           </option>
 
         </select>
-
-        <p>Selected Muscle: {{ selectMuscle }}</p>
     </div>
 
-    <!-- equipment -->
+    <!-- Equipment -->
     <div class="filter">
       <label for="equipment">Equipment</label>
       <select id="equipment" v-model="selectEquipment">
@@ -214,11 +246,9 @@ onMounted(()=>{
          {{ equipment.value }}
         </option>
       </select>
-
-      <p>Selected Equipment: {{ selectEquipment }}</p>
     </div>
 
-    <!-- categories -->
+    <!-- Categories -->
     <div class="filter">
       <label for="category">Category</label>
 
@@ -235,8 +265,18 @@ onMounted(()=>{
         </option>
 
       </select>
+    </div>
 
-      <p>Selected category: {{ selectedCategory }}</p>
+    <!-- Filter Selections -->
+    <div>
+      <button>{{ selectMuscle }}</button>
+      <button>{{ selectEquipment }}</button>
+      <button>{{ selectedCategory }}</button>
+
+      <!-- Would Be Nice
+        [] clicking button removes the filter 
+        [] can add multiple filters
+      -->
     </div>
 
   </div>
