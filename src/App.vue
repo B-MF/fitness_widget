@@ -19,8 +19,8 @@ const exerciseSuggestions = ref([]);
 // Data for GymFit API
 const searchQuery = ref('');
 const suggestions = ref([]);
-const selectMuscle = ref('');
-const selectEquipment = ref('');
+const selectedMuscle = ref('');
+const selectedEquipment = ref('');
 const selectedCategory = ref('');
 
 
@@ -94,11 +94,11 @@ const filteredExercises = computed(() => {
       exercise.name.toLowerCase()
         .includes(searchQuery.value.toLowerCase());
 
-    const matchesMuscle = selectMuscle.value === '' ||
-      exercise.muscle_group === selectMuscle.value;
+    const matchesMuscle = selectedMuscle.value === '' ||
+      exercise.muscle_group === selectedMuscle.value;
 
-    const matchesEquipment = selectEquipment.value === '' ||
-      exercise.equipment === selectEquipment.value;
+    const matchesEquipment = selectedEquipment.value === '' ||
+      exercise.equipment === selectedEquipment.value;
 
     const matchesCategory = selectedCategory.value === '' ||
       exercise.category === selectedCategory.value;
@@ -122,6 +122,9 @@ async function suggestExercises(param){
   console.log("suggestedExercise", data)
   exerciseSuggestions.value = data.results
 
+  /* Would Be Nice
+    [] lazy load more exercises
+  */
 
 }
 
@@ -218,7 +221,7 @@ onMounted(()=>{
     <div class="filter"> 
       <label for="muscle">Muscle Group</label>
 
-        <select id="muscle" v-model="selectMuscle">
+        <select id="muscle" v-model="selectedMuscle">
 
           <option value="">All Muscle Groups</option>
 
@@ -236,7 +239,7 @@ onMounted(()=>{
     <!-- Equipment -->
     <div class="filter">
       <label for="equipment">Equipment</label>
-      <select id="equipment" v-model="selectEquipment">
+      <select id="equipment" v-model="selectedEquipment">
         <option value="">All equipment</option>
         <option 
           v-for="equipment in equipmentOptions"
@@ -269,8 +272,8 @@ onMounted(()=>{
 
     <!-- Filter Selections -->
     <div>
-      <button>{{ selectMuscle }}</button>
-      <button>{{ selectEquipment }}</button>
+      <button>{{ selectedMuscle }}</button>
+      <button>{{ selectedEquipment }}</button>
       <button>{{ selectedCategory }}</button>
 
       <!-- Would Be Nice
