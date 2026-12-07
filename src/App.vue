@@ -62,6 +62,8 @@ async function fetchExercises(){
   const data = await fetchAPI('exercises/search');
   exercises.value = data.results
   console.log('Exercises:', exercises.value)
+  //inspect the first exercise
+  console.log('Single Exercise:', data.results[0]);
 }
 
 //LOAD FETCH DATA
@@ -95,7 +97,7 @@ const filteredExercises = computed(() => {
         .includes(searchQuery.value.toLowerCase());
 
     const matchesMuscle = selectedMuscle.value === '' ||
-      exercise.muscle_group === selectedMuscle.value;
+  exercise.bodyPart === selectedMuscle.value;
 
     const matchesEquipment = selectedEquipment.value === '' ||
       exercise.equipment === selectedEquipment.value;
@@ -114,9 +116,44 @@ const filteredExercises = computed(() => {
 
 
 //SEARCH EXERCISES 
+// search exercises using the gymFit API
+async function searchExercises() {
+  const query = searchQuery.value.trim();
+
+  try {
+    const data = await fetchAPI (
+      'exercises/search?query=${encodeURComponent(query)}&limit=20'
+    );
+
+    exercises.value = data.results;
+    exerciseSuggestions.value = [];
+    console.log("Search Results:", exercises.value);
+  } catch (err) {
+    console.error("Search failed:", err);
+  }
+}
 // using the search bar
-async function suggestExercises(param){
+async function suggestExercises(){
   const query = searchQuery.value.toLowerCase().trim();
+
+  //clear suggestions if fewer than 2 characters
+  if (query.length < 2) {
+    exerciseSuggestions.value = [];
+    return;
+  } try {
+
+    const encodedQuery = encodeURIComponent(query);
+
+    const data = await fetchAPI(
+      `exercises/suggest?q=${encodedQuery}&limit=8`
+    );
+
+      exerciseSuggestions.value = data.results;
+      console.log('Suggested Exercises:', data);
+      
+  } catch (err) {
+    console.error('Errorfetching suggestions:', err);
+    exerciseSuggestions.value = [];}
 
   const data = await fetchAPI(`exercises/suggest?q=${query}&limit=8`);
   console.log("suggestedExercise", data)
@@ -285,7 +322,11 @@ onMounted(()=>{
   </div>
 
   <!-- EXERCISES -->
-  <div class="exercise-card" v-for="exercise in exercises">
+  <div
+  class="exercise-card"
+  v-for="exercise in filteredExercises"
+  :key="exercise.id"
+>
     <h3>{{ exercise.name }}</h3>
     <p>Muscle: {{ exercise.bodyPart }}</p>
     <p>Equipment: {{ exercise.equipment }}</p>
