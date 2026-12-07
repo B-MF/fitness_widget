@@ -15,6 +15,9 @@ const categories = ref([]);
 //exercises
 const exercises = ref([]);
 const exerciseSuggestions = ref([]);
+const selectedExercise = ref(null);
+//Search debounce timer
+let searchTimer = null;
 
 // Data for GymFit API
 const searchQuery = ref('');
@@ -92,9 +95,6 @@ async function loadFilters() {
 // FILTER EXERCISES
 const filteredExercises = computed(() => {
   return exercises.value.filter(exercise => {
-    const matchesSearch = searchQuery.value === '' || 
-      exercise.name.toLowerCase()
-        .includes(searchQuery.value.toLowerCase());
 
     const matchesMuscle = selectedMuscle.value === '' ||
   exercise.bodyPart === selectedMuscle.value;
@@ -106,7 +106,6 @@ const filteredExercises = computed(() => {
       exercise.category === selectedCategory.value;
 
     return (
-      matchesSearch &&
       matchesMuscle &&
       matchesEquipment &&
       matchesCategory
@@ -121,9 +120,11 @@ async function searchExercises() {
   const query = searchQuery.value.trim();
 
   try {
-    const data = await fetchAPI (
-      'exercises/search?query=${encodeURComponent(query)}&limit=20'
-    );
+    const data = await fetchAPI(
+  `exercises/search?query=${encodeURIComponent(query)}&limit=20&offset=0&muscleRole=target&sort=relevance&include=default&group=false&suggest=false&facets=false`
+);
+    console.log("Search Query:", query);
+    console.log("full API Response:", data);
 
     exercises.value = data.results;
     exerciseSuggestions.value = [];
@@ -131,6 +132,31 @@ async function searchExercises() {
   } catch (err) {
     console.error("Search failed:", err);
   }
+}
+// delay search suggestions
+function debounceSearch() {
+
+  clearTimeout(searchTimer);
+
+  searchTimer = setTimeout(() => {
+    suggestExercises();
+  }, 500);
+
+}
+// select an exercise from the suggestions 
+async function selectExercise(exercise){
+  clearTimeout(searchTimer);
+  searchQuery.value = exercise.name;
+  exerciseSuggestions.value = [];
+   try {
+    const data = await fetchAPI (
+      'exercises/' + exercise.slug
+    );
+    console.log('Selected Exercise:', data);
+    selectedExercise.value = data;
+   } catch (err) {
+    console.error('Error selecting exercise:', err);
+   }
 }
 // using the search bar
 async function suggestExercises(){
@@ -150,14 +176,10 @@ async function suggestExercises(){
 
       exerciseSuggestions.value = data.results;
       console.log('Suggested Exercises:', data);
-      
+      console.log('Single Suggestion:', data.results[0]);
   } catch (err) {
     console.error('Errorfetching suggestions:', err);
     exerciseSuggestions.value = [];}
-
-  const data = await fetchAPI(`exercises/suggest?q=${query}&limit=8`);
-  console.log("suggestedExercise", data)
-  exerciseSuggestions.value = data.results
 
   /* Would Be Nice
     [] lazy load more exercises
@@ -241,15 +263,14 @@ onMounted(()=>{
       <label for="exercise-search">Search exercise</label>
 
       <input type="text" id="exercise-search" placeholder="Search exercises..." autocomplete="off"
-        v-model="searchQuery" @input="suggestExercises">
+        v-model="searchQuery" @input="debounceSearch">
 
-      <button type="button">Search</button>
+      <button type="button" @click="searchExercises">Search</button>
 
     </div>
     <!-- Suggestions List -->
     <ul v-if="exerciseSuggestions.length">
-      <li v-for="exercise in exerciseSuggestions" :key="exercise.id">
-        {{ exercise.name }}
+      <li v-for="exercise in exerciseSuggestions" :key="exercise.id"> <button type="button" @click="selectExercise(exercise)">{{ exercise.name }}</button> 
       </li>
     </ul>
 
