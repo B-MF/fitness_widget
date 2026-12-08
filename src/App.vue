@@ -63,10 +63,16 @@ async function fetchCategories() {
 // Fetch Exercises
 async function fetchExercises(){
   const data = await fetchAPI('exercises/search');
-  exercises.value = data.results
-  console.log('Exercises:', exercises.value)
+  exercises.value = data.results;
+  console.log('Exercises:', exercises.value);
   //inspect the first exercise
   console.log('Single Exercise:', data.results[0]);
+  //inspect and loaded exercises
+  console.table(data.results, [
+    'name',
+    'body',
+    'primaryGroups'
+  ]);
 }
 
 //LOAD FETCH DATA
@@ -99,7 +105,7 @@ const filteredExercises = computed(() => {
       exercise.name.toLowerCase()
         .includes(searchQuery.value.toLowerCase()); */
     const matchesMuscle = selectedMuscle.value === '' ||
-      exercise.bodyPart === selectedMuscle.value;
+      exercise.primaryGroups?.includes(selectedMuscle.value);
 
     const matchesEquipment = selectedEquipment.value === '' ||
       exercise.equipment === selectedEquipment.value;
