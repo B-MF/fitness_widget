@@ -269,8 +269,20 @@ onMounted(()=>{
   <div v-else id="dynamic-content">
     
     <div id="header">
-      <h1>Fitness Widget</h1>
+      <div id="branding">
+        <div class="brand-logo">
+          <span class="brand-icon">🏋️‍♂️</span>
+          <h1>FITNESS.</h1>
+        </div>
+      </div>
 
+      <!-- hero content -->
+       <div id="hero-content"> 
+        <p class="tagline">YOUR TRAINING COMPANION</p>
+        <h2>Find you next exercise.</h2>
+       <p class="hero-description">Discover exercises that match your training goals.</p>
+       </div>
+       
       <!-- SEARCH BAR -->
       <div id="search-container">
         <!-- <label for="exercise-search">Search exercises: </label> -->
@@ -296,7 +308,7 @@ onMounted(()=>{
           </li>
         </ul>
       </div>
-    </div>
+    
 
     <!-- FILTER SELECTIONS-->
     <div id="filter-selections">
@@ -354,7 +366,7 @@ onMounted(()=>{
         </select>
       </div>
     </div>
-
+    </div>
     <!-- FILTERS SELECTED -->
     <div id="filters-selected">
       
