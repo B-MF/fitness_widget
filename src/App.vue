@@ -92,7 +92,7 @@ async function loadFilters() {
 
   }
 }
-// FILTER EXERCISES
+// FILTER RESULTS FROM fetchExercises()
 const filteredExercises = computed(() => {
   return exercises.value.filter(exercise => {
     /* const matchesSearch = searchQuery.value === '' || 
@@ -118,14 +118,16 @@ const filteredExercises = computed(() => {
 
 
 //SEARCH EXERCISES 
-// search exercises using the gymFit API
 async function searchExercises() {
   const query = searchQuery.value.trim();
-
   try {
+    // Add filtering functionality to our exercise fetch
+    // [] if a filter is selected, add it to the search query
+
     const data = await fetchAPI(
-  `exercises/search?query=${encodeURIComponent(query)}&limit=20&offset=0&muscleRole=target&sort=relevance&include=default&group=false&suggest=false&facets=false`
-);
+      `exercises/search?query=${encodeURIComponent(query)}&limit=20&offset=0&muscleRole=target&sort=relevance&include=default&group=false&suggest=false&facets=false`
+    );
+
     console.log("Search Query:", query);
     console.log("full API Response:", data);
 
@@ -135,31 +137,6 @@ async function searchExercises() {
   } catch (err) {
     console.error("Search failed:", err);
   }
-}
-// delay search suggestions
-function debounceSearch() {
-
-  clearTimeout(searchTimer);
-
-  searchTimer = setTimeout(() => {
-    suggestExercises();
-  }, 500);
-
-}
-// select an exercise from the suggestions 
-async function selectExercise(exercise){
-  clearTimeout(searchTimer);
-  searchQuery.value = exercise.name;
-  exerciseSuggestions.value = [];
-   try {
-    const data = await fetchAPI ( //Do we need to fetch this? should this information not already come from fetchExercise() ?
-      'exercises/' + exercise.slug
-    );
-    console.log('Selected Exercise:', data);
-    selectedExercise.value = data;
-   } catch (err) {
-    console.error('Error selecting exercise:', err);
-   }
 }
 
 //WHEN SEARCHING...SUGGEST EXERCISES
@@ -190,7 +167,33 @@ async function suggestExercises(){
     [] lazy load more exercises
     [] prevent 1 character from fetching suggestions
   */
+}
 
+// DELAY SEARCH SUGGESTIONS
+function debounceSearch() {
+
+  clearTimeout(searchTimer);
+
+  searchTimer = setTimeout(() => {
+    suggestExercises();
+  }, 500);
+
+}
+
+// SELECT EXERCISE FROM SUGGESTIONS
+async function selectExercise(exercise){
+  clearTimeout(searchTimer);
+  searchQuery.value = "";
+  exerciseSuggestions.value = [];
+   try {
+    const data = await fetchAPI (
+      'exercises/' + exercise.slug
+    );
+    console.log('Selected Exercise:', data);
+    selectedExercise.value = data;
+   } catch (err) {
+    console.error('Error selecting exercise:', err);
+   }
 }
 
 // search suggestions
@@ -283,7 +286,7 @@ onMounted(()=>{
           v-if="exerciseSuggestions.length"
         >
           <li v-for="exercise in exerciseSuggestions" :key="exercise.id">
-            {{ exercise.name }}
+            <button type="button" class="suggestion" @click="selectExercise(exercise)">{{ exercise.name }}</button> 
           </li>
         </ul>
       </div>
@@ -417,15 +420,23 @@ onMounted(()=>{
   #search-suggestions{
     list-style: none;
     margin-top: 0;
-    background: rgb(255, 255, 255);
-    padding-left: 0;
-    padding-bottom: 0.5rem;
+    background: rgba(255, 255, 255,0.5);
+    padding: 0.25rem;
     position: absolute;
+    border-radius: 0 0 0.5rem 0.5rem;
+  }
+  .suggestion{
+    text-align: left;
+    background: none;
+    border: none;
+    padding: 0.25rem 0.5rem 0.25rem 0.5rem;
+    display: block;
+    width: 100%;
 
-    li{
-      padding: 0 0.5rem;
-      margin-top: 0.5rem;
-    }
+  }
+  .suggestion:hover{
+    background: rgba(174, 174, 174, 0.5);
+    border-radius: 0.5rem;
   }
   .exercise-card{
     background: #d4f53c;
