@@ -341,6 +341,27 @@ onMounted(()=>{
     </div>
 
   </div>
+  <!-- Selected Exercise details -->
+  <div v-if="selectedExercise" class="selected-exercise">
+   <h2>{{ selectedExercise.name }}</h2>
+
+  <p>Muscle: {{ selectedExercise.bodyPart }}</p>
+
+  <p>Equipment: {{ selectedExercise.equipment }}</p>
+
+  <p>Category: {{ selectedExercise.category }}</p>
+
+  <p>Difficulty: {{ selectedExercise.difficulty }}</p>
+
+  <p>Type: {{ selectedExercise.type }}</p>
+
+  <p>Force: {{ selectedExercise.force }}</p>
+
+  <h3>Description</h3>
+
+  <p>{{ selectedExercise.description }}</p>
+
+</div>
 
   <!-- EXERCISES -->
   <div
@@ -352,6 +373,8 @@ onMounted(()=>{
     <p>Muscle: {{ exercise.bodyPart }}</p>
     <p>Equipment: {{ exercise.equipment }}</p>
     <p>Category: {{ exercise.category }}</p>
+
+    <button type="button" @click="selectExercise(exercise)"> View Details</button>
   </div>
 
 </template>
