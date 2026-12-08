@@ -193,10 +193,6 @@ async function suggestExercises(){
 
 }
 
-// using filters
-
-
-
 // search suggestions
 function searchOptions() {
   const query = searchQuery.value.toLowerCase().trim();
@@ -253,41 +249,49 @@ onMounted(()=>{
 </script>
 
 <template>
-  <h1>Fitness Widget</h1>
-
+<div id="page">
+  
   <!-- loading message -->
   <p v-if="loading">Loading...</p>
-
-
+  
+  
   <p v-else-if="error">{{ error }}</p>
+  
+  <div v-else id="dynamic-content">
+    
+    <div id="header">
+      <h1>Fitness Widget</h1>
 
-  <div v-else class="search-filters">
+      <!-- SEARCH BAR -->
+      <div id="search-container">
+        <!-- <label for="exercise-search">Search exercises: </label> -->
 
-    <!-- SEARCH BAR -->
-    <div class="search-container">
+        <input type="text" id="exercise-search" placeholder="Search exercises..." autocomplete="off"
+          v-model="searchQuery" @input="debounceSearch">
 
-      <label for="exercise-search">Search exercise</label>
+        <button type="button" @click="searchExercises">Search</button>
 
-      <input type="text" id="exercise-search" placeholder="Search exercises..." autocomplete="off"
-        v-model="searchQuery" @input="debounceSearch">
-
-      <button type="button" @click="searchExercises">Search</button>
-
+        <!-- Suggestions List -->
+        <!-- <ul v-if="exerciseSuggestions.length">
+          <li v-for="exercise in exerciseSuggestions" :key="exercise.id"> 
+            <button type="button" @click="selectExercise(exercise)">{{ exercise.name }}</button> 
+          </li>
+        </ul> -->
+    
+        <!-- SUGGESTION LIST -->
+        <ul id="search-suggestions"
+          v-if="exerciseSuggestions.length"
+        >
+          <li v-for="exercise in exerciseSuggestions" :key="exercise.id">
+            {{ exercise.name }}
+          </li>
+        </ul>
+      </div>
     </div>
-    <!-- Suggestions List -->
-    <!-- <ul v-if="exerciseSuggestions.length">
-      <li v-for="exercise in exerciseSuggestions" :key="exercise.id"> <button type="button" @click="selectExercise(exercise)">{{ exercise.name }}</button> 
-      </li>
-    </ul> -->
-    <!-- SUGGESTION LIST -->
-    <ul v-if="exerciseSuggestions.length">
-      <li v-for="exercise in exerciseSuggestions" :key="exercise.id">
-        {{ exercise.name }}
-      </li>
-    </ul>
 
-    <!-- FILTER SELECTION-->
-    <div id="filter-selections"></div>
+
+    <!-- FILTER SELECTIONS-->
+    <div id="filter-selections">
       <!-- Muscles -->
       <div class="filter"> 
         <label for="muscle">Muscle Groups</label>
@@ -341,19 +345,19 @@ onMounted(()=>{
 
         </select>
       </div>
+    </div>
 
-      <!-- Filter Selections -->
-      <div id="filters">
-        
-        <button v-if="selectedMuscle" >{{ selectedMuscle }}</button>
-        <button v-if="selectedEquipment">{{ selectedEquipment }}</button>
-        <button v-if="selectedCategory">{{ selectedCategory }}</button>
+    <!-- FILTERS SELECTED -->
+    <div id="filters-selected">
+      
+      <button v-if="selectedMuscle" >{{ selectedMuscle }}</button>
+      <button v-if="selectedEquipment">{{ selectedEquipment }}</button>
+      <button v-if="selectedCategory">{{ selectedCategory }}</button>
 
-        <!-- Would Be Nice
-          [] clicking button removes the filter 
-          [] can add multiple filters
-        -->
-      </div>
+      <!-- Would Be Nice
+        [] clicking button removes the filter 
+        [] can add multiple filters
+      -->
     </div>
 
     <!-- SELECTED Exercise DETAILS -->
@@ -379,11 +383,10 @@ onMounted(()=>{
     </div>
 
     <!-- EXERCISES -->
-    <div
-    class="exercise-card"
-    v-for="exercise in filteredExercises"
-    :key="exercise.id"
-    @click="selectExercise(exercise)"
+    <div class="exercise-card"
+      v-for="exercise in filteredExercises"
+      :key="exercise.id"
+      @click="selectExercise(exercise)"
     >
       <h2>{{ exercise.name }}</h2>
       <p>Muscle: {{ exercise.bodyPart }}</p>
@@ -391,16 +394,39 @@ onMounted(()=>{
       <p>Category: {{ exercise.category }}</p>
 
     </div>
-  
-
+  </div>
+</div>
 </template>
-<style scoped>
-  /* BASE STYLING */
-  body{
-    background-color: var(--Dark-Gray);
-  }
 
-  /* GLOBAL STYLINGS*/
+<style scoped>
+/* LARGE SCREENS */
+  #page{
+    /* background: #374381; */
+  }
+  #header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #search-container{
+    padding: 0.5rem;
+  }
+  #exercise-search{
+    margin-right: 0.5rem;
+  }
+  #search-suggestions{
+    list-style: none;
+    margin-top: 0;
+    background: rgb(255, 255, 255);
+    padding-left: 0;
+    padding-bottom: 0.5rem;
+    position: absolute;
+
+    li{
+      padding: 0 0.5rem;
+      margin-top: 0.5rem;
+    }
+  }
   .exercise-card{
     background: #d4f53c;
     border-radius: 1rem;
