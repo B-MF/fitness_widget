@@ -204,6 +204,23 @@ async function suggestExercises(){
   */
 }
 
+function removeFilter(filterType) {
+  if (filterType === 'muscle') {
+    selectedMuscle.value = '';
+  }
+
+  if (filterType === 'equipment') {
+    selectedEquipment.value = '';
+  }
+
+  if (filterType === 'category') {
+    selectedCategory.value = '';
+  }
+
+  searchExercises();
+
+} 
+
 // DELAY SEARCH SUGGESTIONS
 function debounceSearch() {
 
@@ -290,10 +307,17 @@ onMounted(()=>{
 <div id="page">
   
   <!-- loading message -->
-  <p v-if="loading">Loading...</p>
+  <p v-if="loading" class="loading-message">
+  Loading exercises...
+</p>
   
   
-  <p v-else-if="error">{{ error }}</p>
+  <!-- ERROR MESSAGE -->
+<div v-else-if="error" class="error-message">
+  <h2>Something went wrong</h2>
+  <p>Unable to load exercises. Please try again later.</p>
+  <p>{{ error }}</p>
+</div>
   
   <div v-else id="dynamic-content">
     
@@ -308,7 +332,7 @@ onMounted(()=>{
       <!-- hero content -->
        <div id="hero-content"> 
         <p class="tagline">YOUR TRAINING COMPANION</p>
-        <h2>Find you next exercise.</h2>
+        <h2>Find your next exercise.</h2>
        <p class="hero-description">Discover exercises that match your training goals.</p>
        </div>
        
@@ -346,9 +370,9 @@ onMounted(()=>{
         <label for="muscle">Muscle Groups</label>
         <select id="muscle" class="selections"
           v-model="selectedMuscle"
-          @input="searchExercises">
+          @change="searchExercises">
 
-          <option value="">Select Muscle Group</option>
+          <option value="">Muscle Group</option>
 
           <option
             v-for="muscle in muscleGroups"
@@ -366,9 +390,9 @@ onMounted(()=>{
         <label for="equipment">Equipment</label>
         <select id="equipment" class="selections" 
           v-model="selectedEquipment"
-          @input="searchExercises"
+          @change="searchExercises"
           >
-          <option value="">Select equipment</option>
+          <option value=""> equipment</option>
           <option 
             v-for="equipment in equipmentOptions"
             :key="equipment.value"
@@ -385,10 +409,10 @@ onMounted(()=>{
 
         <select id="category" class="selections"
           v-model="selectedCategory"
-          @input="searchExercises"
+          @change="searchExercises"
         >
 
-          <option value="">Select Category</option>
+          <option value=""> Category</option>
 
           <option 
             v-for="category in categories"
@@ -402,12 +426,29 @@ onMounted(()=>{
       </div>
     </div>
     </div>
+
     <!-- FILTERS SELECTED -->
-    <div id="filters-selected">
-      
-      <button v-if="selectedMuscle" >{{ selectedMuscle }}</button>
-      <button v-if="selectedEquipment">{{ selectedEquipment }}</button>
-      <button v-if="selectedCategory">{{ selectedCategory }}</button>
+<div id="filters-selected">
+
+  <button type="button"
+    v-if="selectedMuscle"
+    @click="removeFilter('muscle')">
+    {{ selectedMuscle }} ×
+  </button>
+
+  <button type="button"
+    v-if="selectedEquipment"
+    @click="removeFilter('equipment')">
+    {{ selectedEquipment }} ×
+  </button>
+
+  <button type="button"
+    v-if="selectedCategory"
+    @click="removeFilter('category')">
+    {{ selectedCategory }} ×
+  </button>
+
+</div>
 
       <!-- Would Be Nice
         [] clicking button removes the filter 
@@ -417,7 +458,14 @@ onMounted(()=>{
 
     <!-- SELECTED Exercise DETAILS -->
     <div v-if="selectedExercise" id="selected-exercise">
+      <div class="selected-exercise-header">
+
       <h2>{{ selectedExercise.name }}</h2>
+
+      <button type="button" class="close-exercise" @click="selectedExercise = null"> ×
+      </button>
+  </div>
+  
       <div class="exercise-details">
         <p>Muscle: {{ selectedExercise.bodyPart }}</p>
 
@@ -436,24 +484,50 @@ onMounted(()=>{
 
       <p>{{ selectedExercise.description }}</p>
 
+
+
     </div>
 
     <!-- EXERCISES -->
+    <!--results heading -->
+    <div>
+      <h2>Explore Exercises</h2>
+      <p class="results-count">{{ exercise.length }} exercise found</p>
+    </div>
+
+    <!-- NO RESULTS MESSAGE -->
+<div v-if="exercises.length === 0" class="no-results">
+  <h2>No exercises found</h2>
+  <p>Try a different search or adjust your filters.</p>
+</div>
+
+    <div v-else id="exercise-grid">
+
     <div class="exercise-card"
       v-for="exercise in exercises"
       :key="exercise.id"
       @click="selectExercise(exercise)"
     >
+
+    <div class="exercise-icon">
+      🏋️‍♂️
+    </div>
+
       <h2>{{ exercise.name }}</h2>
       <div class="exercise-details">
         <p>Muscle: {{ exercise.bodyPart }}</p>
         <p>Equipment: {{ exercise.equipment }}</p>
         <p>Category: {{ exercise.category }}</p>
       </div>
+      <button type="button" class="view-exercise" @click.stop="selectExercise(exercise)">
+        <span>View exercise</span>
+        <span>-></span>
+      </button>
 
     </div>
   </div>
 </div>
+
 </template>
 
 <!-- <style scoped>

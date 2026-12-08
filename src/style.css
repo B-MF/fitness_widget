@@ -100,8 +100,8 @@ button {
 }
 
 #hero-content h2 {
-    color: #A6A8AA;
-    font-size: 1.1rem;
+    color: white;
+    font-size: 2rem;
     font-weight: 700;
     margin-bottom: 0.75rem;
 }
@@ -229,7 +229,7 @@ button {
     outline: 2px solid var(--primary);
 }
 
-#filter label {
+.filter label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -261,7 +261,7 @@ button {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75;
+    gap: 0.75rem;
     margin-bottom: 1.5rem;
 }
 
@@ -274,7 +274,6 @@ button {
     border: 1px solid var(--border);
     border-radius: 1rem;
     padding: 1.5rem;
-    margin-bottom: 1rem;
     cursor: pointer;
     transition: transform 0.2s ease,
                 box-shadow 0.2s ease,
@@ -307,6 +306,16 @@ button {
 }
 
 /* exercise results */
+#exercise-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+.results-count {
+    color: var(--grey);
+    font-size: 0.9rem;
+    margin: 0;
+}
 
 #exercise-results {
     padding: 1rem 0;
@@ -383,6 +392,15 @@ button {
     gap: 1rem;
     margin-bottom: 1.5rem;
 }
+#selected-exercise .exercise-details p {
+    background-color: var(--background);
+    color: var(--grey);
+    padding: 1rem;
+    border-radius: 0.75rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin: 0;
+}
 
 #selected-exercise h3 {
     font-size: 1.25rem;
@@ -399,6 +417,29 @@ button {
     margin: 0;
 }
 
+.selected-exercise-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.close-exercise {
+    background-color: var(--background);
+    color: var(--dark);
+    border: none;
+    border-radius: 0.5rem;
+    width: 35px;
+    height: 35px;
+    font-size: 1.5rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease;
+}
+
+.close-exercise:hover {
+    background-color: var(--primary);
+}
 /* application messages */
 
 .loading-message, .error-message, .no-results {
@@ -433,3 +474,160 @@ button {
     margin: 0;
 }
 
+/* media queries */
+/*tablet*/
+
+@media screen and (max-width: 768px) {
+
+    #app {
+        padding: 1rem;
+    }
+
+    #header {
+        padding: 1.5rem;
+    }
+
+    #hero-content h2 {
+        font-size: 1.75rem;
+    }
+
+    .hero-description {
+        font-size: 1rem;
+    }
+
+    .selections {
+        padding: 0.75rem;
+        font-size: 0.9rem;
+    }
+
+    #exercise-grid {
+        gap: 1rem;
+    }
+
+    .exercise-card {
+        padding: 1.25rem;
+    }
+
+    .exercise-card h2 {
+        font-size: 1.1rem;
+    }
+
+    #selected-exercise {
+        padding: 1.5rem;
+    }
+
+    #selected-exercise .exercise-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+/*mobile*/
+@media screen and (max-width: 480px) {
+
+    #app {
+        padding: 0.75rem;
+    }
+
+    #header {
+        padding: 1.25rem;
+        gap: 1rem;
+    }
+
+    #header h1 {
+        font-size: 1.25rem;
+    }
+
+    .brand-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1.25rem;
+    }
+
+    #hero-content h2 {
+        font-size: 1.5rem;
+    }
+
+    .tagline {
+        font-size: 0.75rem;
+    }
+
+    .hero-description {
+        font-size: 0.9rem;
+    }
+
+    /* Search bar */
+
+    #search-container {
+        gap: 0.5rem;
+    }
+
+    #exercise-search {
+        padding: 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    #search-container > button {
+        padding: 0.75rem 1rem;
+        font-size: 0.85rem;
+    }
+
+    /* Filters */
+
+    #filter-selections {
+        flex-direction: column;
+    }
+
+    .selections {
+        padding: 0.85rem;
+        font-size: 0.9rem;
+    }
+
+    /* Exercise results */
+
+    .results-heading {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .results-heading h2 {
+        font-size: 1.25rem;
+    }
+
+    .results-count {
+        font-size: 0.8rem;
+    }
+
+    /* Exercise cards */
+
+    #exercise-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .exercise-card {
+        padding: 1.25rem;
+    }
+
+    /* Selected exercise */
+
+    #selected-exercise {
+        padding: 1.25rem;
+    }
+
+    #selected-exercise h2 {
+        font-size: 1.4rem;
+    }
+
+    #selected-exercise .exercise-details {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+
+    /* Application messages */
+
+    .loading-message,
+    .error-message,
+    .no-results {
+        padding: 2rem 1rem;
+    }
+}
