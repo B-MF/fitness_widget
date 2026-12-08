@@ -492,7 +492,7 @@ onMounted(()=>{
     <!--results heading -->
     <div>
       <h2>Explore Exercises</h2>
-      <p class="results-count">{{ exercise.length }} exercise found</p>
+      <p class="results-count">{{ exercises.length }} exercise found</p>
     </div>
 
     <!-- NO RESULTS MESSAGE -->
