@@ -95,9 +95,11 @@ async function loadFilters() {
 // FILTER EXERCISES
 const filteredExercises = computed(() => {
   return exercises.value.filter(exercise => {
-
+    /* const matchesSearch = searchQuery.value === '' || 
+      exercise.name.toLowerCase()
+        .includes(searchQuery.value.toLowerCase()); */
     const matchesMuscle = selectedMuscle.value === '' ||
-  exercise.bodyPart === selectedMuscle.value;
+      exercise.bodyPart === selectedMuscle.value;
 
     const matchesEquipment = selectedEquipment.value === '' ||
       exercise.equipment === selectedEquipment.value;
@@ -106,6 +108,7 @@ const filteredExercises = computed(() => {
       exercise.category === selectedCategory.value;
 
     return (
+      /* matchesSearch && */
       matchesMuscle &&
       matchesEquipment &&
       matchesCategory
@@ -149,7 +152,7 @@ async function selectExercise(exercise){
   searchQuery.value = exercise.name;
   exerciseSuggestions.value = [];
    try {
-    const data = await fetchAPI (
+    const data = await fetchAPI ( //Do we need to fetch this? should this information not already come from fetchExercise() ?
       'exercises/' + exercise.slug
     );
     console.log('Selected Exercise:', data);
@@ -158,6 +161,8 @@ async function selectExercise(exercise){
     console.error('Error selecting exercise:', err);
    }
 }
+
+//WHEN SEARCHING...SUGGEST EXERCISES
 // using the search bar
 async function suggestExercises(){
   const query = searchQuery.value.toLowerCase().trim();
@@ -183,6 +188,7 @@ async function suggestExercises(){
 
   /* Would Be Nice
     [] lazy load more exercises
+    [] prevent 1 character from fetching suggestions
   */
 
 }
@@ -269,19 +275,26 @@ onMounted(()=>{
 
     </div>
     <!-- Suggestions List -->
-    <ul v-if="exerciseSuggestions.length">
+    <!-- <ul v-if="exerciseSuggestions.length">
       <li v-for="exercise in exerciseSuggestions" :key="exercise.id"> <button type="button" @click="selectExercise(exercise)">{{ exercise.name }}</button> 
+      </li>
+    </ul> -->
+    <!-- SUGGESTION LIST -->
+    <ul v-if="exerciseSuggestions.length">
+      <li v-for="exercise in exerciseSuggestions" :key="exercise.id">
+        {{ exercise.name }}
       </li>
     </ul>
 
-    <!-- FILTERS-->
-    <!-- Muscles -->
-    <div class="filter"> 
-      <label for="muscle">Muscle Group</label>
+    <!-- FILTER SELECTION-->
+    <div id="filter-selections"></div>
+      <!-- Muscles -->
+      <div class="filter"> 
+        <label for="muscle">Muscle Groups</label>
+        <select id="muscle" class="selections"
+          v-model="selectedMuscle">
 
-        <select id="muscle" v-model="selectedMuscle">
-
-          <option value="">All Muscle Groups</option>
+          <option value="">Select Muscle Group</option>
 
           <option
             v-for="muscle in muscleGroups"
@@ -292,92 +305,120 @@ onMounted(()=>{
           </option>
 
         </select>
+      </div>
+
+      <!-- Equipment -->
+      <div class="filter">
+        <label for="equipment">Equipment</label>
+        <select id="equipment" class="selections" v-model="selectedEquipment">
+          <option value="">Select equipment</option>
+          <option 
+            v-for="equipment in equipmentOptions"
+            :key="equipment.value"
+            :value="equipment.value"
+          >
+          {{ equipment.value }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Categories -->
+      <div class="filter">
+        <label for="category">Categories</label>
+
+        <select id="category" class="selections"
+        v-model="selectedCategory">
+
+          <option value="">Select Category</option>
+
+          <option 
+            v-for="category in categories"
+            :key="category.value"
+            :value="category.value"
+          >
+            {{ category.value }}
+          </option>
+
+        </select>
+      </div>
+
+      <!-- Filter Selections -->
+      <div id="filters">
+        
+        <button v-if="selectedMuscle" >{{ selectedMuscle }}</button>
+        <button v-if="selectedEquipment">{{ selectedEquipment }}</button>
+        <button v-if="selectedCategory">{{ selectedCategory }}</button>
+
+        <!-- Would Be Nice
+          [] clicking button removes the filter 
+          [] can add multiple filters
+        -->
+      </div>
     </div>
 
-    <!-- Equipment -->
-    <div class="filter">
-      <label for="equipment">Equipment</label>
-      <select id="equipment" v-model="selectedEquipment">
-        <option value="">All equipment</option>
-        <option 
-          v-for="equipment in equipmentOptions"
-          :key="equipment.value"
-          :value="equipment.value"
-        >
-         {{ equipment.value }}
-        </option>
-      </select>
+    <!-- SELECTED Exercise DETAILS -->
+    <div v-if="selectedExercise" class="exercise-card">
+      <h2>{{ selectedExercise.name }}</h2>
+
+      <p>Muscle: {{ selectedExercise.bodyPart }}</p>
+
+      <p>Equipment: {{ selectedExercise.equipment }}</p>
+
+      <p>Category: {{ selectedExercise.category }}</p>
+
+      <p>Difficulty: {{ selectedExercise.difficulty }}</p>
+
+      <p>Type: {{ selectedExercise.type }}</p>
+
+      <p>Force: {{ selectedExercise.force }}</p>
+
+      <h3>Description</h3>
+
+      <p>{{ selectedExercise.description }}</p>
+
     </div>
 
-    <!-- Categories -->
-    <div class="filter">
-      <label for="category">Category</label>
+    <!-- EXERCISES -->
+    <div
+    class="exercise-card"
+    v-for="exercise in filteredExercises"
+    :key="exercise.id"
+    @click="selectExercise(exercise)"
+    >
+      <h2>{{ exercise.name }}</h2>
+      <p>Muscle: {{ exercise.bodyPart }}</p>
+      <p>Equipment: {{ exercise.equipment }}</p>
+      <p>Category: {{ exercise.category }}</p>
 
-      <select id="category" v-model="selectedCategory">
-
-        <option value="">All Catgeories</option>
-
-        <option 
-          v-for="category in categories"
-          :key="category.value"
-          :value="category.value"
-        >
-          {{ category.value }}
-        </option>
-
-      </select>
     </div>
-
-    <!-- Filter Selections -->
-    <div>
-      <button>{{ selectedMuscle }}</button>
-      <button>{{ selectedEquipment }}</button>
-      <button>{{ selectedCategory }}</button>
-
-      <!-- Would Be Nice
-        [] clicking button removes the filter 
-        [] can add multiple filters
-      -->
-    </div>
-
-  </div>
-  <!-- Selected Exercise details -->
-  <div v-if="selectedExercise" class="selected-exercise">
-   <h2>{{ selectedExercise.name }}</h2>
-
-  <p>Muscle: {{ selectedExercise.bodyPart }}</p>
-
-  <p>Equipment: {{ selectedExercise.equipment }}</p>
-
-  <p>Category: {{ selectedExercise.category }}</p>
-
-  <p>Difficulty: {{ selectedExercise.difficulty }}</p>
-
-  <p>Type: {{ selectedExercise.type }}</p>
-
-  <p>Force: {{ selectedExercise.force }}</p>
-
-  <h3>Description</h3>
-
-  <p>{{ selectedExercise.description }}</p>
-
-</div>
-
-  <!-- EXERCISES -->
-  <div
-  class="exercise-card"
-  v-for="exercise in filteredExercises"
-  :key="exercise.id"
->
-    <h3>{{ exercise.name }}</h3>
-    <p>Muscle: {{ exercise.bodyPart }}</p>
-    <p>Equipment: {{ exercise.equipment }}</p>
-    <p>Category: {{ exercise.category }}</p>
-
-    <button type="button" @click="selectExercise(exercise)"> View Details</button>
-  </div>
+  
 
 </template>
 <style scoped>
+  /* BASE STYLING */
+  body{
+    background-color: var(--Dark-Gray);
+  }
+
+  /* GLOBAL STYLINGS*/
+  .exercise-card{
+    background: #d4f53c;
+    border-radius: 1rem;
+    margin: 0.5rem;
+    padding: 1rem;
+
+    h3{margin: 0;}
+  }
+  .exercise-categories{
+    display: flex;
+    justify-content: space-between;
+  }
+  .bold{font-weight: bold;}
+  
+  /* LARGE SCREENS */
+
+  /* MEDIUM SCREENS */
+
+  /* SMALL SCREENS*/
 
 </style>
