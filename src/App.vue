@@ -82,11 +82,24 @@ async function loadFilters() {
   error.value = null;
 
   try {
+    /* const cachedData = localStorage.getItem("filters");
+    
+    if(cachedData){
+      filters.value = JSON.parse(cachedData);
+      return;
+    } */
 
     await fetchMuscleGroups();
     await fetchEquipment();
     await fetchCategories();
     await fetchExercises();
+    
+
+    /* localStorage.setItem(
+      "filters", 
+    ) */
+
+
 
   } catch (err) {
     error.value = err.message;
@@ -297,8 +310,9 @@ categories.value.forEach(function(category) {
 console.log('Search:', query, JSON.stringify(suggestions.value));
 }
 
+
 onMounted(()=>{
-  loadFilters()
+  loadFilters();  
 })
 
 </script>
