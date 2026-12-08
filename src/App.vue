@@ -292,7 +292,6 @@ onMounted(()=>{
       </div>
     </div>
 
-
     <!-- FILTER SELECTIONS-->
     <div id="filter-selections">
       <!-- Muscles -->
@@ -364,20 +363,21 @@ onMounted(()=>{
     </div>
 
     <!-- SELECTED Exercise DETAILS -->
-    <div v-if="selectedExercise" class="exercise-card">
+    <div v-if="selectedExercise" id="selected-exercise">
       <h2>{{ selectedExercise.name }}</h2>
+      <div class="exercise-details">
+        <p>Muscle: {{ selectedExercise.bodyPart }}</p>
 
-      <p>Muscle: {{ selectedExercise.bodyPart }}</p>
+        <p>Equipment: {{ selectedExercise.equipment }}</p>
 
-      <p>Equipment: {{ selectedExercise.equipment }}</p>
+        <p>Category: {{ selectedExercise.category }}</p>
 
-      <p>Category: {{ selectedExercise.category }}</p>
+        <p>Difficulty: {{ selectedExercise.difficulty }}</p>
 
-      <p>Difficulty: {{ selectedExercise.difficulty }}</p>
+        <p>Type: {{ selectedExercise.type }}</p>
 
-      <p>Type: {{ selectedExercise.type }}</p>
-
-      <p>Force: {{ selectedExercise.force }}</p>
+        <p>Force: {{ selectedExercise.force }}</p>
+      </div>
 
       <h3>Description</h3>
 
@@ -392,9 +392,11 @@ onMounted(()=>{
       @click="selectExercise(exercise)"
     >
       <h2>{{ exercise.name }}</h2>
-      <p>Muscle: {{ exercise.bodyPart }}</p>
-      <p>Equipment: {{ exercise.equipment }}</p>
-      <p>Category: {{ exercise.category }}</p>
+      <div class="exercise-details">
+        <p>Muscle: {{ exercise.bodyPart }}</p>
+        <p>Equipment: {{ exercise.equipment }}</p>
+        <p>Category: {{ exercise.category }}</p>
+      </div>
 
     </div>
   </div>
@@ -403,9 +405,8 @@ onMounted(()=>{
 
 <style scoped>
 /* LARGE SCREENS */
-  #page{
-    /* background: #374381; */
-  }
+
+  /*------------- Header */
   #header{
     display: flex;
     justify-content: space-between;
@@ -438,6 +439,16 @@ onMounted(()=>{
     background: rgba(174, 174, 174, 0.5);
     border-radius: 0.5rem;
   }
+  /* ----------- Selected Exercise */
+  #selected-exercise{
+    background: #568c37;
+    padding: 1rem;
+    border-radius: 1rem;
+  }
+  .exercise-details{
+    display: flex;
+  }
+  /* ----------- All fetchExercises() */
   .exercise-card{
     background: #d4f53c;
     border-radius: 1rem;
