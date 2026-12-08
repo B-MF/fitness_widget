@@ -409,7 +409,7 @@ onMounted(()=>{
 </div>
 </template>
 
-<style scoped>
+<!-- <style scoped>
 /* LARGE SCREENS */
 
   /*------------- Header */
@@ -475,4 +475,4 @@ onMounted(()=>{
 
   /* SMALL SCREENS*/
 
-</style>
+</style> -->

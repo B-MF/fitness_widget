@@ -1,0 +1,129 @@
+:root {
+    --primary: #D4F53C;
+    --dark: #151719;
+    --background: #F4F5F1;
+    --white: #ffffff;
+    --grey: #62665E;
+    --border: #E0E2DC;
+
+    --heading-font: Arial, sans-serif;
+    --body-font: Arial, sans-serif;
+}
+
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding:0;
+    background-color: var(--background);
+    color: var(--dark);
+    font-family: var(--body-font);
+}
+
+h1, h2, h3, h4 {
+    font-family: var(--heading-font);
+    margin: 0;
+}
+
+button, input, select {
+    font-family: var(--body-font);
+    font-size: 1rem;
+}
+
+button {
+    cursor: pointer;
+}
+
+#app {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+#header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--dark);
+    padding: 2rem;
+    border-radius: 1rem;
+    margin-bottom: 1.5rem;
+    gap: 1.5rem;
+}
+
+#header h1 {
+    color: var(--primary);
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+/* SEARCH BAR */
+
+#search-container {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    position: relative;
+}
+
+#exercise-search {
+    width: 280px;
+    padding: 0.85rem 1rem;
+    background-color: #292C30;
+    color: var(--white);
+    border: 1px solid #45484B;
+    border-radius: 0.5rem;
+}
+
+#exercise-search::placeholder {
+    color: #b8b8b8;
+}
+
+#exercise-search:focus {
+    outline: 2px soild var(--primary);
+}
+
+/* search button */
+
+#search-container > button {
+    background-color: var(--primary);
+    color: var(--dark);
+    padding: 0.85rem 1.5rem;
+    border: none;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+#search-container > button:hover {
+    background-color: #B8D92E;
+}
+
+/* search suggestions */
+
+#search-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 280px;
+    margin: 0.5rem 0 0;
+    padding: 0.5rem;
+    list-style: none;
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    z-index: 100;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.suggestion {
+    display: block;
+    width: 100%;
+    padding: 0.85rem 1rem;
+    background-color: transparent;
+}
