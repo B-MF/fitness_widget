@@ -15,6 +15,9 @@ const categories = ref([]);
 //exercises
 const exercises = ref([]);
 const exerciseSuggestions = ref([]);
+const selectedExercise = ref(null);
+//Search debounce timer
+let searchTimer = null;
 
 // Data for GymFit API
 const searchQuery = ref('');
@@ -62,6 +65,8 @@ async function fetchExercises(){
   const data = await fetchAPI('exercises/search');
   exercises.value = data.results
   console.log('Exercises:', exercises.value)
+  //inspect the first exercise
+  console.log('Single Exercise:', data.results[0]);
 }
 
 //LOAD FETCH DATA
@@ -97,7 +102,7 @@ const filteredExercises = computed(() => {
         .includes(searchQuery.value.toLowerCase());
 
     const matchesMuscle = selectedMuscle.value === '' ||
-      exercise.muscle_group === selectedMuscle.value;
+  exercise.bodyPart === selectedMuscle.value;
 
     const matchesEquipment = selectedEquipment.value === '' ||
       exercise.equipment === selectedEquipment.value;
@@ -106,7 +111,6 @@ const filteredExercises = computed(() => {
       exercise.category === selectedCategory.value;
 
     return (
-      matchesSearch &&
       matchesMuscle &&
       matchesEquipment &&
       matchesCategory
@@ -115,14 +119,72 @@ const filteredExercises = computed(() => {
 });
 
 
-//SEARCHING... SUGGEST EXERCISES 
-// using the search bar:
+//SEARCH EXERCISES 
+// search exercises using the gymFit API
+async function searchExercises() {
+  const query = searchQuery.value.trim();
+
+  try {
+    const data = await fetchAPI(
+  `exercises/search?query=${encodeURIComponent(query)}&limit=20&offset=0&muscleRole=target&sort=relevance&include=default&group=false&suggest=false&facets=false`
+);
+    console.log("Search Query:", query);
+    console.log("full API Response:", data);
+
+    exercises.value = data.results;
+    exerciseSuggestions.value = [];
+    console.log("Search Results:", exercises.value);
+  } catch (err) {
+    console.error("Search failed:", err);
+  }
+}
+// delay search suggestions
+function debounceSearch() {
+
+  clearTimeout(searchTimer);
+
+  searchTimer = setTimeout(() => {
+    suggestExercises();
+  }, 500);
+
+}
+// select an exercise from the suggestions 
+async function selectExercise(exercise){
+  clearTimeout(searchTimer);
+  searchQuery.value = exercise.name;
+  exerciseSuggestions.value = [];
+   try {
+    const data = await fetchAPI (
+      'exercises/' + exercise.slug
+    );
+    console.log('Selected Exercise:', data);
+    selectedExercise.value = data;
+   } catch (err) {
+    console.error('Error selecting exercise:', err);
+   }
+}
+// using the search bar
 async function suggestExercises(){
   const query = searchQuery.value.toLowerCase().trim();
 
-  const data = await fetchAPI(`exercises/suggest?q=${query}&limit=8`);
-  console.log("suggestedExercise", data)
-  exerciseSuggestions.value = data.results
+  //clear suggestions if fewer than 2 characters
+  if (query.length < 2) {
+    exerciseSuggestions.value = [];
+    return;
+  } try {
+
+    const encodedQuery = encodeURIComponent(query);
+
+    const data = await fetchAPI(
+      `exercises/suggest?q=${encodedQuery}&limit=8`
+    );
+
+      exerciseSuggestions.value = data.results;
+      console.log('Suggested Exercises:', data);
+      console.log('Single Suggestion:', data.results[0]);
+  } catch (err) {
+    console.error('Errorfetching suggestions:', err);
+    exerciseSuggestions.value = [];}
 
   /* Would Be Nice
     [] lazy load more exercises
@@ -204,16 +266,15 @@ onMounted(()=>{
       <label for="exercise-search">Search exercise</label>
 
       <input type="text" id="exercise-search" placeholder="Search exercises..." autocomplete="off"
-        v-model="searchQuery" @input="suggestExercises">
+        v-model="searchQuery" @input="debounceSearch">
 
-      <button type="button">Search</button>
+      <button type="button" @click="searchExercises">Search</button>
 
     </div>
 
     <!-- SUGGESTION LIST-->
     <ul v-if="exerciseSuggestions.length">
-      <li v-for="exercise in exerciseSuggestions" :key="exercise.id">
-        {{ exercise.name }}
+      <li v-for="exercise in exerciseSuggestions" :key="exercise.id"> <button type="button" @click="selectExercise(exercise)">{{ exercise.name }}</button> 
       </li>
     </ul>
 
@@ -287,9 +348,34 @@ onMounted(()=>{
     </div>
 
   </div>
+  <!-- Selected Exercise details -->
+  <div v-if="selectedExercise" class="selected-exercise">
+   <h2>{{ selectedExercise.name }}</h2>
+
+  <p>Muscle: {{ selectedExercise.bodyPart }}</p>
+
+  <p>Equipment: {{ selectedExercise.equipment }}</p>
+
+  <p>Category: {{ selectedExercise.category }}</p>
+
+  <p>Difficulty: {{ selectedExercise.difficulty }}</p>
+
+  <p>Type: {{ selectedExercise.type }}</p>
+
+  <p>Force: {{ selectedExercise.force }}</p>
+
+  <h3>Description</h3>
+
+  <p>{{ selectedExercise.description }}</p>
+
+</div>
 
   <!-- EXERCISES -->
-  <div class="exercise-card" v-for="exercise in exercises">
+  <div
+  class="exercise-card"
+  v-for="exercise in filteredExercises"
+  :key="exercise.id"
+>
     <h3>{{ exercise.name }}</h3>
     <div class="exercise-categories">
       <p><span class="bold">Muscle:</span> {{ exercise.bodyPart }}</p>
