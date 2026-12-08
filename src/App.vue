@@ -43,36 +43,36 @@ async function fetchAPI(endpoint) {
 async function fetchMuscleGroups() {
   const data = await fetchAPI('muscle-groups')
   muscleGroups.value = data;
-  console.log('Muscle Groups:', data);
+  /* console.log('Muscle Groups:', data); */
 }
 
 // Fetch Equipment
 async function fetchEquipment() {
   const data = await fetchAPI('equipment');
   equipmentOptions.value = data;
-  console.log('equipment', data);
+  /* console.log('equipment', data); */
 }
 
 // Fetch Categories
 async function fetchCategories() {
   const data = await fetchAPI('categories');
   categories.value = data;
-  console.log('categories', data)
+  /* console.log('categories', data); */
 }
 
 // Fetch Exercises
 async function fetchExercises(){
   const data = await fetchAPI('exercises/search');
   exercises.value = data.results;
-  console.log('Exercises:', exercises.value);
+  /* console.log('Exercises:', exercises.value); */
   //inspect the first exercise
-  console.log('Single Exercise:', data.results[0]);
+  /* console.log('Single Exercise:', data.results[0]); */
   //inspect and loaded exercises
-  console.table(data.results, [
+  /* console.table(data.results, [
     'name',
     'body',
     'primaryGroups'
-  ]);
+  ]); */
 }
 
 //LOAD FETCH DATA
@@ -125,21 +125,50 @@ const filteredExercises = computed(() => {
 
 //SEARCH EXERCISES 
 async function searchExercises() {
-  const query = searchQuery.value.trim();
   try {
     // Add filtering functionality to our exercise fetch
     // [] if a filter is selected, add it to the search query
+    const searchBar = searchQuery.value.trim();
+    const params = new URLSearchParams({
+      /* limit: 20,
+      offset: 0,
+      muscleRole: "target",
+      sort: "relevance",
+      include: "default",
+      group: false,
+      suggest: false,
+      facets: false, */
+    });
+  
+    if(searchBar){
+      params.append("query", searchBar);
+      console.log("searchBar inputted");
+    }
+    if(selectedMuscle.value){
+      params.append("bodyPart", selectedMuscle.value);
+      console.log("muscle filter selected");
+    }
+    if(selectedEquipment.value){
+      params.append("equipment", selectedEquipment.value);
+      console.log("equipment filter selected");
+    }
+    if(selectedCategory.value){
+      params.append("category", selectedCategory.value);
+      console.log("category filter selected");
+    }
+    
 
     const data = await fetchAPI(
-      `exercises/search?query=${encodeURIComponent(query)}&limit=20&offset=0&muscleRole=target&sort=relevance&include=default&group=false&suggest=false&facets=false`
+      `exercises/search?${params.toString()}`
     );
 
-    console.log("Search Query:", query);
+    console.log("Search Query:", params.toString());
     console.log("full API Response:", data);
 
     exercises.value = data.results;
     exerciseSuggestions.value = [];
     console.log("Search Results:", exercises.value);
+
   } catch (err) {
     console.error("Search failed:", err);
   }
@@ -316,7 +345,8 @@ onMounted(()=>{
       <div class="filter"> 
         <label for="muscle">Muscle Groups</label>
         <select id="muscle" class="selections"
-          v-model="selectedMuscle">
+          v-model="selectedMuscle"
+          @input="searchExercises">
 
           <option value="">Select Muscle Group</option>
 
@@ -334,7 +364,10 @@ onMounted(()=>{
       <!-- Equipment -->
       <div class="filter">
         <label for="equipment">Equipment</label>
-        <select id="equipment" class="selections" v-model="selectedEquipment">
+        <select id="equipment" class="selections" 
+          v-model="selectedEquipment"
+          @input="searchExercises"
+          >
           <option value="">Select equipment</option>
           <option 
             v-for="equipment in equipmentOptions"
@@ -351,7 +384,9 @@ onMounted(()=>{
         <label for="category">Categories</label>
 
         <select id="category" class="selections"
-        v-model="selectedCategory">
+          v-model="selectedCategory"
+          @input="searchExercises"
+        >
 
           <option value="">Select Category</option>
 
@@ -405,7 +440,7 @@ onMounted(()=>{
 
     <!-- EXERCISES -->
     <div class="exercise-card"
-      v-for="exercise in filteredExercises"
+      v-for="exercise in exercises"
       :key="exercise.id"
       @click="selectExercise(exercise)"
     >
