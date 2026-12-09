@@ -312,7 +312,7 @@ onMounted(() => {
         <div id="branding">
           <div class="brand-logo">
             <span class="brand-icon">🏋️‍♂️</span>
-            <h1>FITNESS.</h1>
+            <h1>FITNESS FINDER</h1>
           </div>
 
           <button
@@ -320,7 +320,7 @@ onMounted(() => {
             id="favsToggle"
             @click="showFavourites = !showFavourites"
           >
-            🤍 My Favourites
+            💚 My Favourites
           </button>
         </div>
 
@@ -520,7 +520,6 @@ onMounted(() => {
         :key="exercise.id"
         @click="selectExercise(exercise)"
       >
-        <div class="exercise-icon">🏋️‍♂️</div>
 
         <h2>{{ exercise.name }}</h2>
         <div class="exercise-details">
@@ -541,4 +540,5 @@ onMounted(() => {
   </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+</style>

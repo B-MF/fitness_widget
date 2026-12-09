@@ -358,21 +358,6 @@ button {
   color: var(--dark);
 }
 
-/* EXERCISE ICONS */
-
-.exercise-icon {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 45px;
-  height: 45px;
-  background-color: #eaf8ac;
-  color: var(--dark);
-  border-radius: 0.75rem;
-  margin-bottom: 1rem;
-  font-size: 1.25rem;
-}
-
 /* VIEW EXERCISE BUTTON */
 
 .view-exercise {
