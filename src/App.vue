@@ -554,7 +554,7 @@ onMounted(()=>{
 
       <h2>{{ selectedExercise.name }}</h2>
 
-      <button type="button" class="add-favourite" @click="addToFavs(selectExercise)">♡ Add to Favourites</button>
+      <button type="button" class="add-favourite" @click="addToFavs(selectedExercise)">♡ Add to Favourites</button>
     </div>
   
       <div class="exercise-details">

@@ -431,7 +431,7 @@ button {
     font-weight: 600;
 }
 
-#favList button {
+#favsList button {
     background-color: transparent;
     color: #B91C1C;
     border: 1px solid #FECACA;
