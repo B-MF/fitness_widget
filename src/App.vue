@@ -348,11 +348,24 @@ async function loadFavourites() {
     .from("favourites")
     .select("*");
   
-  /* console.log("DATA", data) */
+  console.log("DATA", data)
 
   favourites.value = data;
 }
 
+/* Remove favourite from favourites */
+async function removeFromFavs(favourite){
+  try{
+    await supabase 
+      .from("favourites")
+      .delete()
+      .eq('id', favourite.id);
+
+    await loadFavourites();
+  } catch(error) {
+    console.error(error)
+  }
+}
 
 
 onMounted(()=>{
@@ -515,7 +528,7 @@ onMounted(()=>{
       -->
     </div>
 
-     <button id="favsToggle" @click="loadFavourites">My Favourites</button>
+     <button id="favsToggle">My Favourites</button>
        
        <aside id="favouritesSidebar">
         <h2>Favourite Exercises</h2>
@@ -523,7 +536,13 @@ onMounted(()=>{
         <ul id="favsList">
           <li v-for="favourite in favourites" 
           :key="favourite.exercise_id"
-          >{{ favourite.exercise_name }}</li>
+          >
+
+          <h3>{{ favourite.exercise_name }}</h3>
+
+          <button @click="removeFromFavs(favourite)">Remove</button>
+
+          </li>
         </ul>
        </aside>
 
@@ -584,6 +603,7 @@ onMounted(()=>{
     <div class="exercise-icon">
       🏋️‍♂️
     </div>
+
 
       <h2>{{ exercise.name }}</h2>
       <div class="exercise-details">
