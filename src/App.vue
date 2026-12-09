@@ -18,6 +18,7 @@ const exercises = ref([]);
 const exerciseSuggestions = ref([]);
 const selectedExercise = ref(null);
 const favourites = ref([]);
+const showFavourites = ref(false);
 //Search debounce timer
 let searchTimer = null;
 
@@ -401,6 +402,9 @@ onMounted(()=>{
         </div>
       </div>
 
+           <button type="button" id="favsToggle" @click="showFavourites = !showFavourites"> 🤍 My Favourites
+          </button>
+
       <!-- hero content -->
        <div id="hero-content"> 
         <p class="tagline">YOUR TRAINING COMPANION</p>
@@ -464,7 +468,7 @@ onMounted(()=>{
           v-model="selectedEquipment"
           @change="searchExercises"
           >
-          <option value=""> equipment</option>
+          <option value="">Equipment</option>
           <option 
             v-for="equipment in equipmentOptions"
             :key="equipment.value"
@@ -484,7 +488,7 @@ onMounted(()=>{
           @change="searchExercises"
         >
 
-          <option value=""> Category</option>
+          <option value="">Category</option>
 
           <option 
             v-for="category in categories"
@@ -527,10 +531,8 @@ onMounted(()=>{
         [] can add multiple filters
       -->
     </div>
-
-     <button id="favsToggle">My Favourites</button>
        
-       <aside id="favouritesSidebar">
+       <aside v-if="showFavourites" id="favouritesSidebar">
         <h2>Favourite Exercises</h2>
 
         <ul id="favsList">
@@ -552,10 +554,8 @@ onMounted(()=>{
 
       <h2>{{ selectedExercise.name }}</h2>
 
-      <button @click="addToFavs(selectedExercise)">♡ Add to Favourites</button>
-      <button type="button" class="close-exercise" @click="selectedExercise = null"> ×
-      </button>
-  </div>
+      <button type="button" class="add-favourite" @click="addToFavs(selectExercise)">♡ Add to Favourites</button>
+    </div>
   
       <div class="exercise-details">
         <p>Muscle: {{ selectedExercise.bodyPart }}</p>
@@ -581,7 +581,7 @@ onMounted(()=>{
 
     <!-- EXERCISES -->
     <!--results heading -->
-    <div>
+    <div class="results-heading">
       <h2>Explore Exercises</h2>
       <p class="results-count">{{ exercises.length }} exercise found</p>
     </div>
@@ -613,7 +613,7 @@ onMounted(()=>{
       </div>
       <button type="button" class="view-exercise" @click.stop="selectExercise(exercise)">
         <span>View exercise</span>
-        <span>-></span>
+        <span>→</span>
       </button>
 
     </div>

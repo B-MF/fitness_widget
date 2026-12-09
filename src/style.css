@@ -390,16 +390,16 @@ button {
 
 /* Favorite exercises */
 
-#favouriteSidebar {
+#favouritesSidebar {
     background-color: var(--white);
     border: 1px solid var(--border);
     border-radius: 1rem;
-    padding: 1rem;
-    margin-top: 1rem;
-    margin-bottom: 1.5rem;
+    padding: 1.5rem;
+    margin-top: 1.5rem;
+    margin-bottom: 2rem;
 }
 
-#favouriteSidebar h2 {
+#favouritesSidebar h2 {
     font-size: 1.25rem;
     font-weight: 700;
     margin-bottom: 1rem;
@@ -414,14 +414,37 @@ button {
     margin: 0;
 }
 
-#favList li {
+#favsList li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
     background-color: var(--background);
     color: var(--dark);
     padding: 1rem;
     border-radius: 0.75rem;
     border-left: 4px solid var(--primary);
-    font-size: 0.9rem;
-    font-weight: 500;
+}
+
+#favsList h3 {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+#favList button {
+    background-color: transparent;
+    color: #B91C1C;
+    border: 1px solid #FECACA;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease;
+}
+
+#favsList button:hover {
+    background-color: #FEE2E2;
 }
 
 /* selected exercise */
@@ -437,7 +460,9 @@ button {
 #selected-exercise h2 {
     font-size: 1.75rem;
     font-weight: 700;
-    margin-bottom: 1.5rem;
+    margin: 0;
+    flex: 1;
+    min-width: 0;
 }
 
 #selected-exercise .exercise-details {
@@ -475,8 +500,26 @@ button {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     gap: 1rem;
     margin-bottom: 1.5rem;
+}
+
+/* add to favourites button */
+.add-favourite {
+    background-color: var(--primary);
+    color: var(--dark);
+    border-radius: none;
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease;
+}
+
+.add-favourite:hover {
+    background-color: #B8D92E;
 }
 .close-exercise {
     background-color: var(--background);
@@ -573,6 +616,26 @@ button {
     #selected-exercise .exercise-details {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    /* Favourites */
+
+#favouritesSidebar {
+    padding: 1.25rem;
+}
+
+#favsToggle {
+    font-size: 0.85rem;
+    padding: 0.65rem 0.85rem;
+}
+
+.add-favourite {
+    font-size: 0.85rem;
+    padding: 0.65rem 0.85rem;
+}
+
+.selected-exercise-header {
+    gap: 0.75rem;
+}
 
 }
 
@@ -684,4 +747,50 @@ button {
     .no-results {
         padding: 2rem 1rem;
     }
+    /* Branding */
+
+#branding {
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+#favsToggle {
+    width: 100%;
+}
+
+/* Favourite exercises */
+
+#favouritesSidebar {
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+#favouritesSidebar h2 {
+    font-size: 1.1rem;
+}
+
+#favsList li {
+    padding: 0.75rem;
+    gap: 0.5rem;
+}
+
+#favsList h3 {
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+#favsList button {
+    font-size: 0.75rem;
+}
+
+/* Selected exercise header */
+
+.selected-exercise-header h2 {
+    flex-basis: 100%;
+}
+
+.add-favourite {
+    flex: 1;
+    min-width: 0;
+}
 }
