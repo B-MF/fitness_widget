@@ -17,6 +17,7 @@ const categories = ref([]);
 const exercises = ref([]);
 const exerciseSuggestions = ref([]);
 const selectedExercise = ref(null);
+const favourites = ref([]);
 //Search debounce timer
 let searchTimer = null;
 
@@ -42,38 +43,65 @@ async function fetchAPI(endpoint) {
 
 //Fetch Muscle groups
 async function fetchMuscleGroups() {
+  const cachedMuscles = localStorage.getItem('muscleGroups');
+
+  if(cachedMuscles){
+    muscleGroups.value = JSON.parse(cachedMuscles);
+    return;
+  }
+
   const data = await fetchAPI('muscle-groups')
   muscleGroups.value = data;
   /* console.log('Muscle Groups:', data); */
+
+  localStorage.setItem('muscleGroups', JSON.stringify(data));
 }
 
 // Fetch Equipment
 async function fetchEquipment() {
+  const cachedEquipment = localStorage.getItem('equipment');
+
+  if(cachedEquipment){
+    equipmentOptions.value = JSON.parse(cachedEquipment);
+    return;
+  }
   const data = await fetchAPI('equipment');
   equipmentOptions.value = data;
   /* console.log('equipment', data); */
+
+  localStorage.setItem('equipment', JSON.stringify(data));
 }
 
 // Fetch Categories
 async function fetchCategories() {
+  const cachedCategories = localStorage.getItem('categories');
+
+  if(cachedCategories){
+    console.log("loaded categories from cache")
+    categories.value = JSON.parse(cachedCategories);
+    return;
+  }
+
   const data = await fetchAPI('categories');
   categories.value = data;
   /* console.log('categories', data); */
+  console.log("fetched categories from API")
+
+  localStorage.setItem('categories', JSON.stringify(data));
 }
 
 // Fetch Exercises
 async function fetchExercises(){
+/*   const cachedExercises = localStorage.getItem('exercises');
+
+  if(cachedExercises){
+    exercises.value = JSON.parse(cachedExercises);
+    return;
+  } */
   const data = await fetchAPI('exercises/search');
   exercises.value = data.results;
-  /* console.log('Exercises:', exercises.value); */
-  //inspect the first exercise
-  /* console.log('Single Exercise:', data.results[0]); */
-  //inspect and loaded exercises
-  /* console.table(data.results, [
-    'name',
-    'body',
-    'primaryGroups'
-  ]); */
+  
+  /* localStorage.setItem('exercises', JSON.stringify(data)); */
 }
 
 //LOAD FETCH DATA
@@ -83,24 +111,11 @@ async function loadFilters() {
   error.value = null;
 
   try {
-    /* const cachedData = localStorage.getItem("filters");
-    
-    if(cachedData){
-      filters.value = JSON.parse(cachedData);
-      return;
-    } */
 
     await fetchMuscleGroups();
     await fetchEquipment();
     await fetchCategories();
     await fetchExercises();
-    
-
-    /* localStorage.setItem(
-      "filters", 
-    ) */
-
-
 
   } catch (err) {
     error.value = err.message;
@@ -209,7 +224,7 @@ async function suggestExercises(){
       console.log('Suggested Exercises:', data);
       console.log('Single Suggestion:', data.results[0]);
   } catch (err) {
-    console.error('Errorfetching suggestions:', err);
+    console.error('Error fetching suggestions:', err);
     exerciseSuggestions.value = [];}
 
   /* Would Be Nice
@@ -320,24 +335,28 @@ async function addToFavs(exercise){
       exercise_id: exercise.slug,
       exercise_name: exercise.name
   })
-
   /* console.log(exercise);
   console.log("data", data);
   console.log("error", error); */
+  loadFavourites();
 }
+
 /* Load Favourites Table from supabase */
 async function loadFavourites() {
   const {data, error} = await supabase 
     .from("favourites")
     .select("*");
   
-  console.log("DATA", data)
+  /* console.log("DATA", data) */
+
+  favourites.value = data;
 }
 
 
 
 onMounted(()=>{
-  loadFilters();  
+  loadFilters();
+  loadFavourites();
 })
 
 </script>
@@ -501,7 +520,8 @@ onMounted(()=>{
         <h2>Favourite Exercises</h2>
 
         <ul id="favsList">
-          <li v-for="favourite in myFavs" :key="favourite.exercise_id"
+          <li v-for="favourite in favourites" 
+          :key="favourite.exercise_id"
           >{{ favourite.exercise_name }}</li>
         </ul>
        </aside>
