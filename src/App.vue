@@ -53,7 +53,6 @@ async function fetchMuscleGroups() {
 
   const data = await fetchAPI('muscle-groups')
   muscleGroups.value = data;
-  /* console.log('Muscle Groups:', data); */
 
   localStorage.setItem('muscleGroups', JSON.stringify(data));
 }
@@ -68,7 +67,6 @@ async function fetchEquipment() {
   }
   const data = await fetchAPI('equipment');
   equipmentOptions.value = data;
-  /* console.log('equipment', data); */
 
   localStorage.setItem('equipment', JSON.stringify(data));
 }
@@ -84,26 +82,14 @@ async function fetchCategories() {
 
   const data = await fetchAPI('categories');
   categories.value = data;
-  /* console.log('categories', data); */
 
   localStorage.setItem('categories', JSON.stringify(data));
 }
 
 // Fetch Exercises
 async function fetchExercises(){
-  /* const cachedExercises = localStorage.getItem('startingExercises');
-
-  if(cachedExercises){
-    console.log("loaded starting exercises from cache")
-    exercises.value = JSON.parse(cachedExercises);
-    return;
-  } */
   const data = await fetchAPI('exercises/search');
   exercises.value = data.results;
-  
-  /* console.log("fetched starting exercises from API")
-
-  localStorage.setItem('startingExercises', JSON.stringify(data)); */
 }
 
 //LOAD FETCH DATA
@@ -129,36 +115,11 @@ async function loadFilters() {
 
   }
 }
-// FILTER RESULTS FROM fetchExercises()
-const filteredExercises = computed(() => {
-  return exercises.value.filter(exercise => {
-    /* const matchesSearch = searchQuery.value === '' || 
-      exercise.name.toLowerCase()
-        .includes(searchQuery.value.toLowerCase()); */
-    const matchesMuscle = selectedMuscle.value === '' ||
-      exercise.primaryGroups?.includes(selectedMuscle.value);
-
-    const matchesEquipment = selectedEquipment.value === '' ||
-      exercise.equipment === selectedEquipment.value;
-
-    const matchesCategory = selectedCategory.value === '' ||
-      exercise.category === selectedCategory.value;
-
-    return (
-      /* matchesSearch && */
-      matchesMuscle &&
-      matchesEquipment &&
-      matchesCategory
-    );
-  });
-});
 
 
 //SEARCH EXERCISES 
 async function searchExercises() {
   try {
-    // Add filtering functionality to our exercise fetch
-    // [] if a filter is selected, add it to the search query
     const searchBar = searchQuery.value.trim();
     const params = new URLSearchParams({
       /* limit: 20,
@@ -229,10 +190,6 @@ async function suggestExercises(){
     console.error('Error fetching suggestions:', err);
     exerciseSuggestions.value = [];}
 
-  /* Would Be Nice
-    [] lazy load more exercises
-    [] prevent 1 character from fetching suggestions
-  */
 }
 
 function removeFilter(filterType) {
@@ -337,9 +294,7 @@ async function addToFavs(exercise){
       exercise_id: exercise.slug,
       exercise_name: exercise.name
   })
-  /* console.log(exercise);
-  console.log("data", data);
-  console.log("error", error); */
+
   loadFavourites();
 }
 
@@ -381,16 +336,16 @@ onMounted(()=>{
   
   <!-- loading message -->
   <p v-if="loading" class="loading-message">
-  Loading exercises...
-</p>
+    Loading exercises...
+  </p>
   
   
   <!-- ERROR MESSAGE -->
-<div v-else-if="error" class="error-message">
-  <h2>Something went wrong</h2>
-  <p>Unable to load exercises. Please try again later.</p>
-  <p>{{ error }}</p>
-</div>
+  <div v-else-if="error" class="error-message">
+    <h2>Something went wrong</h2>
+    <p>Unable to load exercises. Please try again later.</p>
+    <p>{{ error }}</p>
+  </div>
   
   <div v-else id="dynamic-content">
     
@@ -401,10 +356,10 @@ onMounted(()=>{
           <h1>FITNESS.</h1>
         </div>
       
+        <button type="button" id="favsToggle" @click="showFavourites = !showFavourites"> 🤍 My Favourites </button>
 
-           <button type="button" id="favsToggle" @click="showFavourites = !showFavourites"> 🤍 My Favourites
-          </button>
-        </div>
+      </div>
+
       <!-- hero content -->
        <div id="hero-content"> 
         <p class="tagline">YOUR TRAINING COMPANION</p>
@@ -414,19 +369,11 @@ onMounted(()=>{
        
       <!-- SEARCH BAR -->
       <div id="search-container">
-        <!-- <label for="exercise-search">Search exercises: </label> -->
 
         <input type="text" id="exercise-search" placeholder="Search exercises..." autocomplete="off"
           v-model="searchQuery" @input="debounceSearch">
 
         <button type="button" @click="searchExercises">Search</button>
-
-        <!-- Suggestions List -->
-        <!-- <ul v-if="exerciseSuggestions.length">
-          <li v-for="exercise in exerciseSuggestions" :key="exercise.id"> 
-            <button type="button" @click="selectExercise(exercise)">{{ exercise.name }}</button> 
-          </li>
-        </ul> -->
     
         <!-- SUGGESTION LIST -->
         <ul id="search-suggestions"
@@ -504,49 +451,45 @@ onMounted(()=>{
     </div>
 
     <!-- FILTERS SELECTED -->
-<div id="filters-selected">
+    <div id="filters-selected">
 
-  <button type="button"
-    v-if="selectedMuscle"
-    @click="removeFilter('muscle')">
-    {{ selectedMuscle }} ×
-  </button>
+      <button type="button"
+        v-if="selectedMuscle"
+        @click="removeFilter('muscle')">
+        {{ selectedMuscle }} ×
+      </button>
 
-  <button type="button"
-    v-if="selectedEquipment"
-    @click="removeFilter('equipment')">
-    {{ selectedEquipment }} ×
-  </button>
+      <button type="button"
+        v-if="selectedEquipment"
+        @click="removeFilter('equipment')">
+        {{ selectedEquipment }} ×
+      </button>
 
-  <button type="button"
-    v-if="selectedCategory"
-    @click="removeFilter('category')">
-    {{ selectedCategory }} ×
-  </button>
+      <button type="button"
+        v-if="selectedCategory"
+        @click="removeFilter('category')">
+        {{ selectedCategory }} ×
+      </button>
 
-</div>
+    </div>
 
-      <!-- Would Be Nice
-        [] clicking button removes the filter 
-        [] can add multiple filters
-      -->
     </div>
        
-       <aside v-if="showFavourites" id="favouritesSidebar">
-        <h2>Favourite Exercises</h2>
+    <aside v-if="showFavourites" id="favouritesSidebar">
+      <h2>Favourite Exercises</h2>
 
-        <ul id="favsList">
-          <li v-for="favourite in favourites" 
-          :key="favourite.exercise_id"
-          >
+      <ul id="favsList">
+        <li v-for="favourite in favourites" 
+        :key="favourite.exercise_id"
+        >
 
-          <h3>{{ favourite.exercise_name }}</h3>
+        <h3>{{ favourite.exercise_name }}</h3>
 
-          <button @click="removeFromFavs(favourite)">Remove</button>
+        <button @click="removeFromFavs(favourite)">Remove</button>
 
-          </li>
-        </ul>
-       </aside>
+        </li>
+      </ul>
+    </aside>
 
     <!-- SELECTED Exercise DETAILS -->
     <div v-if="selectedExercise" id="selected-exercise">
@@ -587,105 +530,39 @@ onMounted(()=>{
     </div>
 
     <!-- NO RESULTS MESSAGE -->
-<div v-if="exercises.length === 0" class="no-results">
-  <h2>No exercises found</h2>
-  <p>Try a different search or adjust your filters.</p>
-</div>
+    <div v-if="exercises.length === 0" class="no-results">
+      <h2>No exercises found</h2>
+      <p>Try a different search or adjust your filters.</p>
+    </div>
 
     <div v-else id="exercise-grid">
 
-    <div class="exercise-card"
-      v-for="exercise in exercises"
-      :key="exercise.id"
-      @click="selectExercise(exercise)"
-    >
+      <div class="exercise-card"
+        v-for="exercise in exercises"
+        :key="exercise.id"
+        @click="selectExercise(exercise)"
+      >
 
-    <div class="exercise-icon">
-      🏋️‍♂️
-    </div>
+        <div class="exercise-icon">
+          🏋️‍♂️
+        </div>
 
 
-      <h2>{{ exercise.name }}</h2>
-      <div class="exercise-details">
-        <p>Muscle: {{ exercise.bodyPart }}</p>
-        <p>Equipment: {{ exercise.equipment }}</p>
-        <p>Category: {{ exercise.category }}</p>
+        <h2>{{ exercise.name }}</h2>
+        <div class="exercise-details">
+          <p>Muscle: {{ exercise.bodyPart }}</p>
+          <p>Equipment: {{ exercise.equipment }}</p>
+          <p>Category: {{ exercise.category }}</p>
+        </div>
+        <button type="button" class="view-exercise" @click.stop="selectExercise(exercise)">
+          <span>View exercise</span>
+          <span>→</span>
+        </button>
+
       </div>
-      <button type="button" class="view-exercise" @click.stop="selectExercise(exercise)">
-        <span>View exercise</span>
-        <span>→</span>
-      </button>
-
     </div>
   </div>
-</div>
-
 </template>
 
-<!-- <style scoped>
-/* LARGE SCREENS */
-
-  /*------------- Header */
-  #header{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  #search-container{
-    padding: 0.5rem;
-  }
-  #exercise-search{
-    margin-right: 0.5rem;
-  }
-  #search-suggestions{
-    list-style: none;
-    margin-top: 0;
-    background: rgba(255, 255, 255,0.5);
-    padding: 0.25rem;
-    position: absolute;
-    border-radius: 0 0 0.5rem 0.5rem;
-  }
-  .suggestion{
-    text-align: left;
-    background: none;
-    border: none;
-    padding: 0.25rem 0.5rem 0.25rem 0.5rem;
-    display: block;
-    width: 100%;
-
-  }
-  .suggestion:hover{
-    background: rgba(174, 174, 174, 0.5);
-    border-radius: 0.5rem;
-  }
-  /* ----------- Selected Exercise */
-  #selected-exercise{
-    background: #568c37;
-    padding: 1rem;
-    border-radius: 1rem;
-  }
-  .exercise-details{
-    display: flex;
-  }
-  /* ----------- All fetchExercises() */
-  .exercise-card{
-    background: #d4f53c;
-    border-radius: 1rem;
-    margin: 0.5rem;
-    padding: 1rem;
-
-    h3{margin: 0;}
-  }
-  .exercise-categories{
-    display: flex;
-    justify-content: space-between;
-  }
-  .bold{font-weight: bold;}
-  
-  /* LARGE SCREENS */
-
-  /* MEDIUM SCREENS */
-
-  /* SMALL SCREENS*/
-
-</style> -->
+<style scoped>
+</style>
