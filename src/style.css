@@ -50,7 +50,7 @@ button {
     background-color: var(--dark);
     color: var(--white);
     padding: 2rem;
-    border-radius: 1rem 1rem 0 0;
+    border-radius: 1rem;
     margin-bottom: 1.5rem;
     gap: 1.5rem;
 }
@@ -83,6 +83,24 @@ button {
     height: 50px;
     border-radius: 0.75rem;
     font-size: 1.5rem;
+}
+
+/* my favorite button */
+
+#favsToggle {
+    background-color: var(--primary);
+    color: var(--dark);
+    border: 1px solid var(--primary);
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease,
+                color 0.2s ease;
+}
+
+#favsToggle:hover {
+    background-color: #B8D92E;
 }
 
 /* hero content */
@@ -368,6 +386,42 @@ button {
 
 .view-exercise:hover {
     color: #568C37;
+}
+
+/* Favorite exercises */
+
+#favouriteSidebar {
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    padding: 1rem;
+    margin-top: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+#favouriteSidebar h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+#favsList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+#favList li {
+    background-color: var(--background);
+    color: var(--dark);
+    padding: 1rem;
+    border-radius: 0.75rem;
+    border-left: 4px solid var(--primary);
+    font-size: 0.9rem;
+    font-weight: 500;
 }
 
 /* selected exercise */
