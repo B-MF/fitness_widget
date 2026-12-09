@@ -400,11 +400,11 @@ onMounted(()=>{
           <span class="brand-icon">🏋️‍♂️</span>
           <h1>FITNESS.</h1>
         </div>
-      </div>
+      
 
            <button type="button" id="favsToggle" @click="showFavourites = !showFavourites"> 🤍 My Favourites
           </button>
-
+        </div>
       <!-- hero content -->
        <div id="hero-content"> 
         <p class="tagline">YOUR TRAINING COMPANION</p>
