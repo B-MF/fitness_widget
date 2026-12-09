@@ -31,7 +31,13 @@ const selectedCategory = ref("");
 
 // Reusable API function
 async function fetchAPI(endpoint) {
-  const response = await fetch(`/api/v2/${endpoint}`);
+  const response = await fetch(`https://api.gymfit-api.com/v2/${endpoint}`,
+    {
+    headers: {
+      "X-API-KEY": import.meta.env.VITE_GYMFIT_API_KEY
+    }
+  }
+  );
 
   if (!response.ok) {
     throw new Error(`API error: ${response.status}`);
