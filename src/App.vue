@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
+import { supabase } from './lib/supabase'
 
 // API DATA FETCHING
 
@@ -254,7 +255,7 @@ async function selectExercise(exercise){
     const data = await fetchAPI (
       'exercises/' + exercise.slug
     );
-    console.log('Selected Exercise:', data);
+    /* console.log('Selected Exercise:', data); */
     selectedExercise.value = data;
    } catch (err) {
     console.error('Error selecting exercise:', err);
@@ -309,6 +310,30 @@ categories.value.forEach(function(category) {
   });
 console.log('Search:', query, JSON.stringify(suggestions.value));
 }
+
+/* FAVOURITES */
+/* Add Exercise To Favourites table in supabase */
+async function addToFavs(exercise){
+  const {data, error} = await supabase 
+    .from("favourites")
+    .insert({
+      exercise_id: exercise.slug,
+      exercise_name: exercise.name
+  })
+
+  /* console.log(exercise);
+  console.log("data", data);
+  console.log("error", error); */
+}
+/* Load Favourites Table from supabase */
+async function loadFavourites() {
+  const {data, error} = await supabase 
+    .from("favourites")
+    .select("*");
+  
+  console.log("DATA", data)
+}
+
 
 
 onMounted(()=>{
@@ -470,12 +495,24 @@ onMounted(()=>{
       -->
     </div>
 
+     <button id="favsToggle" @click="loadFavourites">My Favourites</button>
+       
+       <aside id="favouritesSidebar">
+        <h2>Favourite Exercises</h2>
+
+        <ul id="favsList">
+          <li v-for="favourite in myFavs" :key="favourite.exercise_id"
+          >{{ favourite.exercise_name }}</li>
+        </ul>
+       </aside>
+
     <!-- SELECTED Exercise DETAILS -->
     <div v-if="selectedExercise" id="selected-exercise">
       <div class="selected-exercise-header">
 
       <h2>{{ selectedExercise.name }}</h2>
 
+      <button @click="addToFavs(selectedExercise)">♡ Add to Favourites</button>
       <button type="button" class="close-exercise" @click="selectedExercise = null"> ×
       </button>
   </div>
