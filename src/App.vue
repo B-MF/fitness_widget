@@ -31,9 +31,18 @@ const selectedCategory = ref("");
 
 // Reusable API function
 async function fetchAPI(endpoint) {
-  const response = await fetch(
+  /* const response = await fetch(
     `/api/gymfit?endpoint=${endpoint}`
   );
+ */
+
+ const url = `/api/gymfit?endpoint=${encodeURIComponent(endpoint)}`;
+
+  console.log("Fetching:", url);
+
+  const response = await fetch(url);
+
+  console.log("Status:", response.status);
 
   if (!response.ok) {
     throw new Error(`API error: ${response.status}`);
