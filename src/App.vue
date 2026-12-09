@@ -77,7 +77,6 @@ async function fetchCategories() {
   const cachedCategories = localStorage.getItem('categories');
 
   if(cachedCategories){
-    console.log("loaded categories from cache")
     categories.value = JSON.parse(cachedCategories);
     return;
   }
@@ -85,23 +84,25 @@ async function fetchCategories() {
   const data = await fetchAPI('categories');
   categories.value = data;
   /* console.log('categories', data); */
-  console.log("fetched categories from API")
 
   localStorage.setItem('categories', JSON.stringify(data));
 }
 
 // Fetch Exercises
 async function fetchExercises(){
-/*   const cachedExercises = localStorage.getItem('exercises');
+  const cachedExercises = localStorage.getItem('startingExercises');
 
   if(cachedExercises){
+    console.log("loaded starting exercises from cache")
     exercises.value = JSON.parse(cachedExercises);
     return;
-  } */
+  }
   const data = await fetchAPI('exercises/search');
   exercises.value = data.results;
   
-  /* localStorage.setItem('exercises', JSON.stringify(data)); */
+  console.log("fetched starting exercises from API")
+
+  localStorage.setItem('startingExercises', JSON.stringify(data));
 }
 
 //LOAD FETCH DATA
