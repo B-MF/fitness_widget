@@ -90,19 +90,19 @@ async function fetchCategories() {
 
 // Fetch Exercises
 async function fetchExercises(){
-  const cachedExercises = localStorage.getItem('startingExercises');
+  /* const cachedExercises = localStorage.getItem('startingExercises');
 
   if(cachedExercises){
     console.log("loaded starting exercises from cache")
     exercises.value = JSON.parse(cachedExercises);
     return;
-  }
+  } */
   const data = await fetchAPI('exercises/search');
   exercises.value = data.results;
   
-  console.log("fetched starting exercises from API")
+  /* console.log("fetched starting exercises from API")
 
-  localStorage.setItem('startingExercises', JSON.stringify(data));
+  localStorage.setItem('startingExercises', JSON.stringify(data)); */
 }
 
 //LOAD FETCH DATA

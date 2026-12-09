@@ -1,6 +1,13 @@
-# trial_fitness_widget
+# Find Your Exercises
+An application that lets users search for exercises; filter by muscle group, equipment, and categories; view detailed exercise information; and save favourite exercises.
 
-This template should help get you started developing with Vue 3 in Vite.
+
+This application was built with vue, gymfit API, and supabase.
+
+
+
+
+The following template should help get you started developing with Vue 3 in Vite.
 
 ## Recommended IDE Setup
 
