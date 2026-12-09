@@ -1,11 +1,23 @@
 # Find Your Exercises
 An application that lets users search for exercises; filter by muscle group, equipment, and categories; view detailed exercise information; and save favourite exercises.
 
+## Features
+* Search Exercises - typing in search bar suggestions options
+* Filter exercises by muscle group, equipment, and category - filtering options locally cached 
+* Select an exercise for a detailed view with more information
+* Favourite selected exercises
+* Remove exercises from favourites
+* Responsive User Interface
 
-This application was built with vue, gymfit API, and supabase.
+## Technologies
+* Vue 3 in Vite
+* Supabase
+* Gymfit API
 
+## Guidance
+When mounted, the app immediately fetches information from the API to populate the filtering selections and to show 20 exercise cards. This pushed us past our free tier limits from gymfit API. For this reason, the filtering selections for Group Muscles, Equipment, and Categories were cached to the browser's local storage to reduce the amount of request being sent.
 
-
+# Set Up
 
 The following template should help get you started developing with Vue 3 in Vite.
 
