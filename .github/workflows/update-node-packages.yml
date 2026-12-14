@@ -1,0 +1,28 @@
+name: Update node packages
+
+on:
+  schedule:
+    - cron: 0 0 * * 0
+
+jobs:
+  update:
+    name: Update node package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Check for Outdated Packages
+        run: npm outdated
+
+      - name: Update Packages
+        run: npm update
