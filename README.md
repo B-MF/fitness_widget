@@ -17,6 +17,27 @@ An application that lets users search for exercises; filter by muscle group, equ
 ## Guidance
 When mounted, the app immediately fetches information from the API to populate the filtering selections and to show 20 exercise cards. This pushed us past our free tier limits from gymfit API. For this reason, the filtering selections for Group Muscles, Equipment, and Categories were cached to the browser's local storage to reduce the amount of request being sent.
 
+# Integrating Workflow
+We added a github action workflow to automate updates to our node packages
+
+## Steps
+
+1. Checkout - download our vue.js repo onto the runner
+2. Setup node.js with the version we used (24) onto the runner
+3. Install dependecies
+4. Review if any dependecies are outdated
+5. update any outdated depedencies
+
+## Integration Process
+To integrate the emerging tool, we went through github's skills-hello-github-actions repo to understand the process and further researched the specifics for what we wanted our github action to accomplish. We used the latest version for both the checkout action and the setup-node action, verifying the version of node we worked with to create this app.
+We ran into a challenge accessing our API throughout our build. To solve the issue locally a server proxy was added to solve the cors issue, however to deploy our app through vercel we had to revert to the original set up. This became problematic when trying to test our servers locally once more. 
+
+## Reflective Analysis
+This workflow automates updates our node packages which helps keep the app up to date and reduces the amount of work required to maintain the app.
+
+## Instructions
+To run the widget locally, you'll need to install dependencies and include an environment file with all the keys and urls required for our application. For this reason we suggest you don't run the file locally and instead visit the deployed application at https://fitness-widget-five.vercel.app/
+
 # Set Up
 
 The following template should help get you started developing with Vue 3 in Vite.
