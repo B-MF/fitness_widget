@@ -22,8 +22,5 @@ jobs:
       - name: Install Dependencies
         run: npm install
 
-      - name: Check for Outdated Packages
-        run: npm outdated
-
       - name: Update Packages
         run: npm update
